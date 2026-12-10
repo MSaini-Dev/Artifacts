@@ -2,23 +2,10 @@
 call_api.py — SQLite DB-backed size-ranked failover across providers/models/keys.
 """
 
-import logging
-import socket
 from typing import Dict, Any, Optional, List
 
 from .api_caller import api_caller
 from ..brain_types import ToolSpec, tool_specs_to_openai
-
-logger = logging.getLogger(__name__)
-
-
-def _check_internet_connection() -> bool:
-    try:
-        with socket.create_connection(("8.8.8.8", 53), timeout=2) as sock:
-            return sock is not None
-    except OSError:
-        return False
-
 
 def call_api(
     user_prompt: Optional[str] = None,
@@ -36,21 +23,6 @@ def call_api(
     """
     Main entry point for API calls backed by SQLite database API_Store.db.
     """
-    if not _check_internet_connection():
-        logger.error("No internet connection")
-        error_msg = "No internet connection available"
-        return {
-            "status": False,
-            "success": False,
-            "response": None,
-            "tool_calls": None,
-            "error": error_msg,
-            "api_iterations": [],
-            "total_duration_ms": 0,
-            "total_attempts": 0,
-            "chosen": None,
-        }
-
     tools_openai = tool_specs_to_openai(tools) if tools else None
 
     data: Dict[str, Any] = {
