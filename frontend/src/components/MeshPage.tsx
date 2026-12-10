@@ -1,3 +1,4 @@
+import { hosted } from "@/lib/hosted"
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type KeyboardEvent } from "react"
 import {
   Bot,
@@ -98,6 +99,7 @@ function MeshPage({ temperature, maxTurns }: Props) {
   const [nameDraft, setNameDraft] = useState<string | null>(null)
   const [savingName, setSavingName] = useState(false)
   const [agentConversationIds, setAgentConversationIds] = useState<Record<string, number>>(() => {
+    if (hosted) return {}
     try {
       const saved = localStorage.getItem("mesh-agent-conversations")
       return saved ? JSON.parse(saved) as Record<string, number> : {}
@@ -118,6 +120,7 @@ function MeshPage({ temperature, maxTurns }: Props) {
   }, [])
 
   useEffect(() => {
+    if (hosted) return
     const initialRefresh = window.setTimeout(() => void refreshSnapshot(), 0)
     const timer = window.setInterval(() => void refreshSnapshot(), 2000)
     return () => {
@@ -372,9 +375,9 @@ function MeshPage({ temperature, maxTurns }: Props) {
               <div className="mesh-network-empty mesh-network-empty--setup">
                 <CircleAlert />
                 <strong>Mesh node is not connected</strong>
-                <span>{meshError || "Waiting for the local Mesh node."}</span>
-                <code>python mesh\server.py --port 8765</code>
-                <small>REST API: {snapshot?.mesh_api_url || "http://127.0.0.1:8766"}</small>
+                <span>{hosted ? "Peer discovery requires the desktop workspace." : meshError || "Waiting for the local Mesh node."}</span>
+                {!hosted && <><code>python mesh\server.py --port 8765</code>
+                <small>REST API: {snapshot?.mesh_api_url || "http://127.0.0.1:8766"}</small></>}
               </div>
             </div>
           )}
@@ -382,7 +385,7 @@ function MeshPage({ temperature, maxTurns }: Props) {
 
         <form className="mesh-connect-form" onSubmit={connectPeer}>
           <Input
-            aria-label="Peer WebSocket address"
+            disabled={hosted} aria-label="Peer WebSocket address"
             placeholder="ws://peer-laptop-ip:8765"
             value={peerUrl}
             onChange={(event) => setPeerUrl(event.target.value)}

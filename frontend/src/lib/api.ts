@@ -1,3 +1,5 @@
+import { hosted } from "./hosted"
+
 export type SystemStats = {
   providers_count: number
   models_count: number
@@ -165,6 +167,7 @@ export async function apiRequest<T>(
   path: string,
   init?: RequestInit,
 ): Promise<T> {
+  if (hosted) throw new Error("This operation requires the desktop workspace.")
   const response = await fetch(path, {
     ...init,
     headers: {

@@ -1,21 +1,28 @@
-# Brain Studio hosted session planner
+# Hosted Brain Studio
 
-The hosted release asks visitors to choose a focus session or a work review, choose a duration, and confirm before displaying an agenda. The browser needs a connection. Choices are fixed identifiers. The service stores no history and performs no actions on the visitor’s behalf.
+The desktop and hosted builds use the same React entry point (`frontend/src/main.tsx`), App, hash routes, styles, chat bubbles and Flow diagram. Chat previews the router decision reached when its static parser returns UNKNOWN. Users pick a one-minute cooldown scope and confirm the preview. No route or database state changes. Messages live in React state for the current tab. Tools, database, logs and Mesh show their own desktop layouts with private data and operations unavailable.
 
-## Railway backend
+## Vercel
 
-Select the release branch, set the service root to `/hosted/backend` and the config file path to `/hosted/backend/railway.toml`. Build with the included Dockerfile. Its start command is `node --max-old-space-size=96 server.mjs`. Railway supplies `PORT`. Set `FRONTEND_ORIGIN` to the exact public Vercel HTTPS origin, without a trailing slash. Health check: `GET /health`. This service needs no account keys, volumes, model downloads or package installation.
+Use branch `deploy/artifacts-lite`, root **frontend**, Vite, Node 24.x, install `npm ci`, build `npm run build -- --mode hosted`, output **dist**. Set the public build variable `VITE_PUBLIC_API_ORIGIN=https://artifacts-lite-guide-production.up.railway.app`. Rebuild after changing the origin. The build uses only this public URL. Desktop builds continue to use `npm run build`.
 
-## Vercel frontend
+## Railway
 
-Use the same branch with root `hosted/frontend`, framework preset Other, build command `node build.mjs`, output directory `dist`. Set the build variable `PUBLIC_API_ORIGIN` to the exact public Railway HTTPS origin and rebuild after changing it. The static build publishes only this public origin and the UI. Browser requests omit credentials. An unconfigured or mismatched browser origin is rejected. A preview URL needs its own matching backend configuration.
+The **complete standalone Bun function source** is [backend/server.mjs](backend/server.mjs). Deploy that file directly, or run `bun server.mjs` from `hosted/backend`. It starts the HTTP server on Railway's PORT. There are no package dependencies. The Dockerfile is an alternative Node entry with a 96 MiB V8 heap limit. Configure `FRONTEND_ORIGIN=https://artifacts-lite.vercel.app` (also the default). Browser requests omit credentials and only this exact origin is allowed. Deploy the backend before verifying the new frontend.
 
-## Local check
+| GET path | Response |
+|---|---|
+| `/health` | JSON status |
+| `/api/recovery` | Example of an unclassified provider error and three labeled choices |
+| `/api/recovery/{model,provider,key}` | Confirmation question for the selected scope |
+| `/api/recovery/{model,provider,key}/confirm` | Explanation of the selected router action |
 
-From `hosted/backend`, run `node --test server.test.mjs`. Start the service with `PORT=3100 FRONTEND_ORIGIN=http://127.0.0.1:3101 node --max-old-space-size=96 server.mjs`. From `hosted/frontend`, run `PUBLIC_API_ORIGIN=http://127.0.0.1:3100 node build.mjs`, then `python -m http.server 3101 --bind 127.0.0.1 --directory dist`. Open the frontend at `http://127.0.0.1:3101`.
+Recovery responses contain `message` and `choices: [{value, label}]`. A terminal response has empty choices. Additional paths and methods are rejected.
 
-## Guided API
+## Local verification
 
-`GET /api/guide` returns a question and labeled choices. Append the selected choice value as a path segment to retrieve the next screen. Example: `/api/guide/focus/10` asks for confirmation; `/api/guide/focus/10/confirm` returns three timed steps. Going back requests the previous path. All responses are stateless. The Docker image copies only the hosted server, and the static site includes only its own assets. Desktop setup and launch commands remain in the repository README.
+1. Run `node --test server.test.mjs` in `hosted/backend`. Start the backend there with `PORT=3100 FRONTEND_ORIGIN=http://127.0.0.1:3101 node server.mjs`.
+2. In `frontend`, run `VITE_PUBLIC_API_ORIGIN=http://127.0.0.1:3100 npm run build -- --mode hosted`, then `python -m http.server 3101 --bind 127.0.0.1 --directory dist`.
+3. With Python Playwright installed, run `python hosted/tests/browser_smoke.py http://127.0.0.1:3101` from the repository root. Optionally pass a screenshot path as the second argument. Set CHROMIUM_PATH to select a system Chromium.
 
-With Python Playwright and Chromium installed on a test machine, run `python hosted/tests/browser_smoke.py http://127.0.0.1:3101` from the repository root against the two local services. Set `CHROMIUM_PATH` if using a system Chromium executable.
+[Chromium capture of Chat](evidence/brain-studio-chat.png)

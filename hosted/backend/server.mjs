@@ -1,29 +1,27 @@
 import http from 'node:http'
 import { pathToFileURL } from 'node:url'
 
-const activities = new Map([
-  ['focus', { label: 'Plan a focus session', steps: ['Choose one outcome and put distractions aside.', 'Work on the smallest next step.', 'Write down what you finished and where to resume.'] }],
-  ['review', { label: 'Review recent work', steps: ['Pick one piece of work to review.', 'Compare the result with your original goal.', 'Record one improvement to try next time.'] }],
+// Safe, read-only examples of the minute cooldown actions in LAYA_ACTIONS.
+const targets = new Map([
+  ['model', 'model'],
+  ['provider', 'provider'],
+  ['key', 'API key'],
 ])
-const lengths = new Map([['10', [1, 7, 2]], ['25', [3, 17, 5]]])
 
-function screen(title, choices, extra = {}) {
-  return { title, choices: choices.map(([value, label]) => ({ value, label })), ...extra }
-}
-
-// The path is the entire state. Each response is a pure lookup.
 export function guide(parts) {
-  const [action, minutes, confirmation] = parts
-  if (!parts.length) return screen('What would you like to do?', [...activities].map(([id, a]) => [id, a.label]))
-  const activity = activities.get(action)
-  if (!activity) return
-  if (parts.length === 1) return screen('How much time do you have?', [...lengths.keys()].map(n => [n, n + ' minutes']), { context: activity.label })
-  const allocation = lengths.get(minutes)
-  if (!allocation) return
-  const context = activity.label + ' · ' + minutes + ' minutes'
-  if (parts.length === 2) return screen('Show this plan?', [['confirm', 'Show my plan']], { context })
-  if (parts.length === 3 && confirmation === 'confirm') {
-    return screen('Your session plan', [], { context, steps: activity.steps.map((text, i) => ({ minutes: allocation[i], text })) })
+  if (!parts.length) return {
+    message: 'Example: a provider request failed and the parser returned UNKNOWN. Which route component should cool down for one minute?',
+    choices: [...targets].map(([value, target]) => ({ value, label: 'Cool down the ' + target })),
+  }
+  const target = targets.get(parts[0])
+  if (!target) return
+  if (parts.length === 1) return {
+    message: 'Preview a one-minute cooldown for the ' + target + '?',
+    choices: [{ value: 'confirm', label: 'Confirm preview' }],
+  }
+  if (parts.length === 2 && parts[1] === 'confirm') return {
+    message: 'In this example the router would temporarily exclude the ' + target + ' and look for another available route. No provider, model or key was changed.',
+    choices: [],
   }
 }
 
@@ -44,7 +42,7 @@ export function createServer(frontendOrigin) {
     }
     if (req.url === '/health') return send(200, { status: 'ok' })
     const [root, api, route, ...parts] = req.url.split('/')
-    const data = root === '' && api === 'api' && route === 'guide' && guide(parts)
+    const data = root === '' && api === 'api' && route === 'recovery' && guide(parts)
     return data ? send(200, data) : send(404, { error: 'Unknown choice or route' })
   })
   server.maxConnections = 64
@@ -54,6 +52,6 @@ export function createServer(frontendOrigin) {
   return server
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  createServer(process.env.FRONTEND_ORIGIN).listen(Number(process.env.PORT || 3000), '0.0.0.0')
+if (typeof Bun !== 'undefined' || (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)) {
+  createServer(process.env.FRONTEND_ORIGIN || 'https://artifacts-lite.vercel.app').listen(Number(process.env.PORT || 3000), '0.0.0.0')
 }

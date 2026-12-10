@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react"
+import { hosted, readRecovery, type RecoveryScreen } from "@/lib/hosted"
 import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import {
@@ -716,6 +717,32 @@ function App() {
   const [loadingLogId, setLoadingLogId] = useState<number | null>(null)
   const [logViewMode, setLogViewMode] = useState<LogViewMode>("full")
 
+  const [recovery, setRecovery] = useState<RecoveryScreen | null>(null)
+  const [recoveryPath, setRecoveryPath] = useState<string[]>([])
+  const [recoveryBusy, setRecoveryBusy] = useState(false)
+  const latestRecovery = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (hosted && recovery && page === "chat") latestRecovery.current?.scrollIntoView({ block: "nearest" })
+  }, [recovery, page])
+
+  async function chooseRecovery(path: string[], label: string) {
+    setRecoveryBusy(true)
+    try {
+      const next = await readRecovery(path)
+      setRecovery(next)
+      setRecoveryPath(path)
+      setMessages(previous => [...previous,
+        { id: crypto.randomUUID(), role: "user", content: label },
+        { id: crypto.randomUUID(), role: "assistant", content: next.message },
+      ])
+      setApiError(null)
+    } catch {
+      setApiError("Recovery service unavailable. Try the choice again.")
+    } finally {
+      setRecoveryBusy(false)
+    }
+  }
+
   const currentConversation = conversations.find((item) => item.ID === activeConversationId)
   const currentPageCopy = pageCopy[page]
   const selectedToolInfo = selectedTool ? tools[selectedTool] : undefined
@@ -898,11 +925,13 @@ function App() {
   }, [])
 
   useEffect(() => {
+    if (hosted) return
     void loadStats()
     void loadConversations()
   }, [loadConversations, loadStats])
 
   useEffect(() => {
+    if (hosted) return
     if (page === "tools") void loadTools()
     if (page === "db") void loadDatabase()
     if (page === "logs") void loadLogs()
@@ -924,6 +953,13 @@ function App() {
   }
 
   const createConversation = async () => {
+    if (hosted) {
+      setMessages([])
+      setRecovery(null)
+      setRecoveryPath([])
+      setApiError(null)
+      return
+    }
     try {
       const created = await apiRequest<{ id: number }>("/api/conversations", {
         method: "POST",
@@ -1500,15 +1536,15 @@ function App() {
           <div className="mt-auto flex flex-col items-center gap-2">
             <Tooltip>
               <TooltipTrigger asChild>
-                <span className="flex size-9 items-center justify-center" aria-label={apiError ? "API offline" : "API connected"}>
+                <span className="flex size-9 items-center justify-center" aria-label={apiError ? "API offline" : hosted && !recovery ? "Guided workspace" : "API connected"}>
                   <span className={`size-2.5 rounded-full ${apiError ? "bg-destructive" : "bg-emerald-500"}`} />
                 </span>
               </TooltipTrigger>
-              <TooltipContent side="right">{apiError ? "API offline" : "API connected"}</TooltipContent>
+              <TooltipContent side="right">{apiError ? "API offline" : hosted && !recovery ? "Guided workspace" : "API connected"}</TooltipContent>
             </Tooltip>
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon-lg" aria-label="Refresh workspace" onClick={() => void refreshAll()} disabled={refreshing}>
+                <Button variant="ghost" size="icon-lg" aria-label="Refresh workspace" onClick={() => void refreshAll()} disabled={hosted || refreshing}>
                   <RefreshCw className={refreshing ? "animate-spin" : ""} />
                 </Button>
               </TooltipTrigger>
@@ -1551,10 +1587,13 @@ function App() {
           {apiError && (
             <div className="flex items-center gap-2 border-b bg-muted/40 px-4 py-2 text-sm text-muted-foreground sm:px-6">
               <CircleAlert className="size-4 shrink-0" />
-              <span className="truncate">Backend unavailable: {apiError}. Start it from the repository root with <code className="rounded bg-muted px-1.5 py-0.5">python -m backend.run_server</code>.</span>
+              {hosted ? <span>{apiError}</span> : <span className="truncate">Backend unavailable: {apiError}. Start it from the repository root with <code className="rounded bg-muted px-1.5 py-0.5">python -m backend.run_server</code>.</span>}
             </div>
           )}
 
+            {hosted && ["mesh", "tools", "db", "logs"].includes(page) && (
+              <p className="border-b bg-muted/40 px-4 py-2 text-sm text-muted-foreground">Local workspace data and actions are available in the desktop app.</p>
+            )}
           <main className={`min-h-0 flex-1 ${page === "logs" ? "overflow-y-auto" : "overflow-hidden"}`}>
             {page === "chat" && (
               <section className="flex h-full min-h-0 flex-col">
@@ -1563,7 +1602,7 @@ function App() {
                     <Sheet open={historyOpen} onOpenChange={setHistoryOpen}>
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <Button variant="outline" size="icon" aria-label="Open conversation history" onClick={() => setHistoryOpen(true)}>
+                          <Button variant="outline" size="icon" disabled={hosted} aria-label="Open conversation history" onClick={() => setHistoryOpen(true)}>
                             <PanelLeft />
                           </Button>
                         </TooltipTrigger>
@@ -1579,7 +1618,7 @@ function App() {
                             <Search className="absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
                             <Input className="pl-9" placeholder="Search chats" value={historySearch} onChange={(event) => setHistorySearch(event.target.value)} />
                           </div>
-                          <Button size="icon" aria-label="New chat" onClick={() => void createConversation()}><Plus /></Button>
+                          <Button size="icon" disabled={recoveryBusy} aria-label="New chat" onClick={() => void createConversation()}><Plus /></Button>
                         </div>
                         <ScrollArea className="min-h-0 flex-1">
                           <div className="grid gap-1 p-2">
@@ -1618,21 +1657,22 @@ function App() {
                           </Button>
                         )}
                       </div>
-                      <p className="text-xs text-muted-foreground">{chatMode === "agent" ? "Autonomous agent" : "Direct model"}</p>
+                      <p className="text-xs text-muted-foreground">{hosted ? "Guided recovery" : chatMode === "agent" ? "Autonomous agent" : "Direct model"}</p>
                     </div>
                   </div>
 
                   <div className="flex shrink-0 items-center gap-2">
-                    <Select value={chatMode} onValueChange={setChatMode}>
+                    <Select disabled={hosted} value={hosted ? "guided" : chatMode} onValueChange={setChatMode}>
                       <SelectTrigger className="h-8 w-[132px] text-xs sm:w-[160px]">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
+                        {hosted && <SelectItem value="guided">Guided recovery</SelectItem>}
                         <SelectItem value="agent">Autonomous agent</SelectItem>
                         <SelectItem value="direct">Direct model</SelectItem>
                       </SelectContent>
                     </Select>
-                    <Button variant="outline" size="icon" aria-label="New chat" onClick={() => void createConversation()}>
+                    <Button variant="outline" size="icon" disabled={recoveryBusy} aria-label="New chat" onClick={() => void createConversation()}>
                       <Plus />
                     </Button>
                     {activeConversationId !== null && (
@@ -1656,7 +1696,7 @@ function App() {
                         <div className="rounded-2xl bg-muted p-4"><Brain className="size-7 text-muted-foreground" /></div>
                         <div className="space-y-1">
                           <h2 className="text-lg font-semibold">What can I help with?</h2>
-                          <p className="text-sm text-muted-foreground">Ask a question or describe a task for your assistant.</p>
+                          <p className="text-sm text-muted-foreground">{hosted ? "Explore how Brain Studio handles a failed provider request." : "Ask a question or describe a task for your assistant."}</p>
                         </div>
                       </div>
                     ) : (
@@ -1674,6 +1714,7 @@ function App() {
                         </article>
                       ))
                     )}
+                    {hosted && recovery && <div ref={latestRecovery} />}
                     {sending && (
                       <div className="grid gap-2 text-sm text-muted-foreground">
                         <div className="flex items-center gap-2">
@@ -1692,7 +1733,26 @@ function App() {
                   </div>
                 </ScrollArea>
 
-                <form onSubmit={sendMessage} className="shrink-0 border-t p-3 sm:px-6 sm:py-4">
+                {hosted ? (
+                  <div className="shrink-0 border-t p-3 sm:px-6 sm:py-4">
+                    <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-2 rounded-xl border bg-background p-2 shadow-xs">
+                      {recovery === null || recovery.choices.length === 0 ? (
+                        <Button variant="outline" disabled={recoveryBusy} onClick={() => void chooseRecovery([], "Explore a routing failure")}>
+                          Explore a routing failure
+                        </Button>
+                      ) : recovery.choices.map(choice => (
+                        <Button key={choice.value} variant="outline" disabled={recoveryBusy}
+                          onClick={() => void chooseRecovery([...recoveryPath, choice.value], choice.label)}>
+                          {choice.label}
+                        </Button>
+                      ))}
+                      {recovery && recoveryPath.length === 1 && (
+                        <Button variant="ghost" disabled={recoveryBusy} onClick={() => void chooseRecovery([], "Choose another action")}>Choose another action</Button>
+                      )}
+                      <Button variant="ghost" onClick={() => { window.location.hash = "flow" }}><GitBranch /> View project flow</Button>
+                    </div>
+                  </div>
+                ) : <form onSubmit={sendMessage} className="shrink-0 border-t p-3 sm:px-6 sm:py-4">
                   <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-xl border bg-background p-2 shadow-xs focus-within:ring-2 focus-within:ring-ring/20">
                     <Textarea
                       aria-label="Message"
@@ -1736,7 +1796,7 @@ function App() {
                     </div>
                   </div>
                   <p className="mx-auto mt-2 max-w-3xl text-center text-[11px] text-muted-foreground">Enter to send · Shift+Enter for a new line</p>
-                </form>
+                </form>}
               </section>
             )}
 
@@ -1758,7 +1818,7 @@ function App() {
                           {Object.values(tools).filter((info) => info.enabled !== false).length} enabled · {Object.keys(tools).length} total
                         </CardDescription>
                       </div>
-                      <Button variant="outline" size="icon" aria-label="Create tool" onClick={() => setCreateToolOpen(true)}><Plus /></Button>
+                      <Button variant="outline" size="icon" disabled={hosted} aria-label="Create tool" onClick={() => setCreateToolOpen(true)}><Plus /></Button>
                     </div>
                     <div className="relative">
                       <Search className="absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
@@ -1909,7 +1969,7 @@ function App() {
                             <Search className="absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
                             <Input className="pl-9" placeholder="Filter providers" value={dbSearch.providers} onChange={(event) => setDbSearch((current) => ({ ...current, providers: event.target.value }))} />
                           </div>
-                          <Button onClick={() => openEntityEditor("provider")}><Plus /> Add provider</Button>
+                          <Button disabled={hosted} onClick={() => openEntityEditor("provider")}><Plus /> Add provider</Button>
                         </div>
                       </CardHeader>
                       <CardContent>
@@ -2046,7 +2106,7 @@ function App() {
                           Full trace
                         </Button>
                       </div>
-                      <Button variant="outline" onClick={() => void loadLogs()}><RefreshCw /> Refresh logs</Button>
+                      <Button disabled={hosted} variant="outline" onClick={() => void loadLogs()}><RefreshCw /> Refresh logs</Button>
                     </div>
                   </div>
                   {logConversations.map((conversation) => {
