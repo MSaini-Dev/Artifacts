@@ -1,20 +1,16 @@
 """
 Embeddings Interface and Implementations for Arya.
 
-Provides semantic local embeddings with a deterministic hash fallback.
+Provides deterministic, dependency-free routing vectors for hosted Arya.
 """
 
 from __future__ import annotations
 
 import abc
 import hashlib
-import logging
 import math
-import os
 import re
-from typing import List, Optional, Sequence
-
-logger = logging.getLogger(__name__)
+from typing import List, Sequence
 
 DEFAULT_EMBEDDING_DIM = 384
 _TOKEN_RE = re.compile(r"[a-z0-9_]+", re.IGNORECASE)
@@ -78,91 +74,11 @@ class HashEmbedder(BaseEmbedder):
         return vec
 
 
-class ProviderEmbedder(BaseEmbedder):
-    """Compatibility alias for the previously configured but unavailable backend."""
-
-    def __init__(self, fallback: Optional[BaseEmbedder] = None):
-        self.fallback = fallback or HashEmbedder()
-
-    def embed_text(self, text: str) -> List[float]:
-        logger.warning(
-            "The provider embedding backend is not implemented; using hash embeddings."
-        )
-        return self.fallback.embed_text(text)
-
-
-class SentenceTransformerEmbedder(BaseEmbedder):
-    """Local semantic embeddings from a Sentence Transformers model."""
-
-    def __init__(self, model_name: Optional[str] = None):
-        self.model_name = model_name or os.environ.get(
-            "ARYA_EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2"
-        )
-        self.fallback = HashEmbedder()
-        self._model = None
-        self._failed = False
-
-    def _load_model(self):
-        if self._model is not None:
-            return self._model
-        if self._failed:
-            return None
-        try:
-            from sentence_transformers import SentenceTransformer
-
-            self._model = SentenceTransformer(self.model_name)
-        except Exception:
-            self._failed = True
-            logger.exception(
-                "Could not load embedding model %r; falling back to hash embeddings.",
-                self.model_name,
-            )
-        return self._model
-
-    def embed_text(self, text: str) -> List[float]:
-        return self.embed_batch([text])[0]
-
-    def embed_batch(self, texts: List[str]) -> List[List[float]]:
-        if not texts:
-            return []
-        model = self._load_model()
-        if model is None:
-            return self.fallback.embed_batch(texts)
-        try:
-            vectors = model.encode(
-                texts,
-                normalize_embeddings=True,
-                convert_to_numpy=True,
-                show_progress_bar=False,
-            )
-            return [[float(value) for value in vector] for vector in vectors]
-        except Exception:
-            self._failed = True
-            logger.exception(
-                "Embedding model %r failed; falling back to hash embeddings.",
-                self.model_name,
-            )
-            return self.fallback.embed_batch(texts)
-
-
-_default_embedder: Optional[BaseEmbedder] = None
+_default_embedder = HashEmbedder()
 
 
 def get_embedder() -> BaseEmbedder:
-    """Return configured embedder instance."""
-    global _default_embedder
-    if _default_embedder is None:
-        backend = os.environ.get("ARYA_EMBEDDING_BACKEND", "sentence_transformers").lower().strip()
-        if backend == "hash":
-            _default_embedder = HashEmbedder()
-        elif backend in {"sentence_transformers", "sentence-transformers"}:
-            _default_embedder = SentenceTransformerEmbedder()
-        elif backend == "provider":
-            _default_embedder = ProviderEmbedder()
-        else:
-            raise ValueError(
-                "ARYA_EMBEDDING_BACKEND must be 'sentence_transformers' or 'hash'."
-            )
+    """Hosted routing uses a deterministic vectorizer with no model weights."""
     return _default_embedder
 
 

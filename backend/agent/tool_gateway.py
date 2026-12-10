@@ -165,6 +165,14 @@ def execute_tool(
     started_at = time.perf_counter()
     tool_name = getattr(tool, "name", str(tool))
     args_dict = dict(args) if isinstance(args, dict) else {"_raw": args}
+    from backend.tools.envelope import make_envelope
+    from backend.tools.online_policy import WORKSPACE_TOOLS
+
+    if tool_name not in WORKSPACE_TOOLS:
+        message = "This tool is unavailable on the hosted instance."
+        envelope = make_envelope(403, message)
+        return ToolResult(success=False, output=json.dumps(envelope), status="denied", error=message, envelope=envelope)
+
     call_id = tool_call_id or f"call_{uuid4().hex[:8]}"
 
     # Context dict for path and command resolution

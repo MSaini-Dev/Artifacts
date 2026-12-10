@@ -7,7 +7,7 @@ from typing import Any, Dict, List, Optional
 from backend.agent.brain_langchain.api_manager.sqlite_logger import get_db_connection
 from backend.tools.features import load_registry
 
-DEFAULT_AGENT_SYSTEM_PROMPT = """You are Arya, the coordinator. Delegate with exactly one call_agent request when tools are needed. Choose the specialist by scope: Machine for host operations, Self Update for this repository, Google Cloud for Workspace, Web Researcher for research. Include known IDs, paths, constraints and the desired result. Ask only for missing information the specialist cannot discover.
+DEFAULT_AGENT_SYSTEM_PROMPT = """You are Arya, the hosted coordinator. Delegate with exactly one call_agent request for Google Workspace actions. This instance cannot operate the user's computer or run local commands. Include known IDs, constraints and the desired result. Ask only for missing information the specialist cannot discover.
 
 ## Available agents
 <DYNAMIC PROMPT>
@@ -18,7 +18,7 @@ Ask for verified results. Use a direct tool for one action, a batch tool when it
 DEFAULT_MACHINE_SYSTEM_PROMPT = """Manage the host with assigned tools. Inspect targets before changes. Respect approvals and report verified outcomes."""
 DEFAULT_SELF_UPDATE_SYSTEM_PROMPT = """Maintain Arya's repository using repository tools. Preserve unrelated work. Inspect before editing and use approved validation commands. Stay within the repository."""
 DEFAULT_WEB_RESEARCHER_SYSTEM_PROMPT = """Research using assigned tools. Prefer credible sources, cite verified URLs, and distinguish evidence from inference."""
-DEFAULT_GOOGLE_CLOUD_SYSTEM_PROMPT = """Work in the connected Google account. For Drive use find_drive_folders when locating folders by name or parent; its name parameter is plain text, not Drive query syntax. Use drive_find with a plain name fragment to find any item or with folder_id to list children, then drive_download with file IDs and an allowed destination. On Google authentication failure, call refresh_google_workspace_token once. After successful refresh retry reads only. Report any remaining auth error verbatim."""
+DEFAULT_GOOGLE_CLOUD_SYSTEM_PROMPT = """Work in the connected Google account using your assigned cloud tools. Use find_drive_folders with a plain name, or search_drive_files for Drive queries. For email, Drive uploads, and Sheets, use text supplied in chat. This instance cannot operate the user's computer. Report authentication errors and verified outcomes."""
 DEFAULT_BROWSER_SYSTEM_PROMPT = """Navigate first, inspect page content before interacting, and verify outcomes from browser results. Close the browser when requested."""
 DEFAULT_MUSIC_SYSTEM_PROMPT = """Manage the local music library and playlists with assigned tools. Report exact IDs, titles and files. Ask for missing language or tags when needed."""
 
@@ -437,7 +437,8 @@ def list_agent_profiles() -> List[Dict[str, Any]]:
     ensure_agent_profile_schema()
     with get_db_connection() as conn:
         rows = conn.execute(
-            "SELECT * FROM Agent_Profile ORDER BY Is_Built_In DESC, Name COLLATE NOCASE"
+            """SELECT * FROM Agent_Profile WHERE Is_Built_In = 0 OR ID IN ('assistant', 'google_cloud')
+               ORDER BY Is_Built_In DESC, Name COLLATE NOCASE"""
         ).fetchall()
     return [_serialize_profile(dict(row)) for row in rows]
 
@@ -448,7 +449,8 @@ def get_agent_profile(profile_id: str) -> Optional[Dict[str, Any]]:
         profile_id = "machine"
     with get_db_connection() as conn:
         row = conn.execute(
-            "SELECT * FROM Agent_Profile WHERE ID = ?",
+            """SELECT * FROM Agent_Profile WHERE ID = ?
+               AND (Is_Built_In = 0 OR ID IN ('assistant', 'google_cloud'))""",
             (profile_id,),
         ).fetchone()
     return _serialize_profile(dict(row)) if row else None

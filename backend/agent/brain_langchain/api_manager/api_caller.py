@@ -417,144 +417,7 @@ def _action_payload(choice: str, reason: Optional[str]) -> dict:
     return {"action": action, "reason": reason, "block_seconds": seconds}
 
 
-def decide_with_laya(response: dict, audit: Optional[dict] = None) -> dict:
-    """Ask Laya to pick one of the recovery actions. Falls back to static parser."""
-    try:
-        from laya import Router
-    except ImportError:
-        if audit is not None:
-            audit.update(laya_invoked=True, laya_status="unavailable")
-        return parse_api_response(response)
-
-    state = {
-        "response": _error_text(response),
-    }
-    questions = {
-        "action": {
-            "type": "choice",
-            "instructions": (
-                "Choose exactly one recovery action for this failed LLM API call. "
-                "Use a one-minute API cooldown for per-minute rate limits (RPM/TPM). "
-                "Use a one-day API cooldown for daily quotas (RPD/TPD). "
-                "Disable the API key for auth or permission failures. "
-                "Disable a model only when it does not exist (404), never for a 400/422 request-format error such as a missing thought_signature. "
-                "Cooldown the model for one minute when the model itself is temporarily unavailable or experiencing high demand. "
-                "Cooldown the provider for one minute on provider-wide server failures or the timeout error. "
-                "Disable the provider only when the provider account is unusable."
-            ),
-            "criteria": {
-                "DISABLE_PROVIDER": "Provider account is unusable and should be turned off",
-                "COOLDOWN_PROVIDER_MINUTE": "Provider-wide outage or server error or the timeout error; cool down for one minute",
-                "DISABLE_MODEL": "This model is missing, rejected, or permanently unusable",
-                "COOLDOWN_MODEL_MINUTE": "This model is temporarily unavailable cool down about one minute",
-                "DISABLE_API_KEY": "API key is invalid, unpaid, or forbidden",
-                "COOLDOWN_API_KEY_MINUTE": "Per-minute rate limit (RPM or TPM); cool down about one minute",
-                "COOLDOWN_API_KEY_DAY": "Daily quota (RPD or TPD); cool down for one day",
-            },
-        }
-    }
-    if audit is not None:
-        audit.update(laya_invoked=True, laya_status="error")
-    try:
-        router = _get_laya_router(Router)
-        result = router.predict(state, questions)
-        choice = result["answers"]["action"]["choice"]
-    except Exception:
-        if audit is not None:
-            audit["laya_status"] = "error_fallback"
-        return parse_api_response(response)
-
-    if audit is not None:
-        audit.update(laya_choice=str(choice), laya_status="returned")
-    if choice not in LAYA_ACTIONS:
-        if audit is not None:
-            audit["laya_status"] = "invalid_choice_fallback"
-        return parse_api_response(response)
-
-    status = response.get("status_code")
-    if (status is None or status in TRANSIENT_STATUSES) and choice.startswith("DISABLE"):
-        if audit is not None:
-            audit["laya_status"] = "safety_fallback"
-        return parse_api_response(response)
-
-    if status in (400, 422) and choice == "DISABLE_MODEL":
-        return {
-            "action": "SKIP_MODEL_THIS_REQUEST",
-            "reason": _error_text(response) or "Tool-call compatibility error (missing thought_signature)",
-            "block_seconds": None,
-        }
-
-    return _action_payload(choice, _error_text(response) or None)
-
-
-def _get_laya_router(router_factory):
-    """Keep Laya's model resident instead of rebuilding a Router for each fallback."""
-    global _laya_router_factory, _laya_router_instance
-    if _laya_router_instance is not None and _laya_router_factory is router_factory:
-        return _laya_router_instance
-    with _laya_router_lock:
-        if _laya_router_instance is None or _laya_router_factory is not router_factory:
-            cached_models = _cached_laya_model_sources()
-            if cached_models:
-                logger.info(
-                    "Using complete cached Laya checkpoints from %s.",
-                    Path(cached_models["english"]).parent,
-                )
-                _laya_router_instance = router_factory(models=cached_models)
-            else:
-                _laya_router_instance = router_factory()
-            _laya_router_factory = router_factory
-        return _laya_router_instance
-
-
-def _cached_laya_model_sources() -> Optional[Dict[str, str]]:
-    """Return local English and multilingual model paths from a complete cached snapshot."""
-    if os.environ.get("LAYA_REVISION", "").strip():
-        return None
-
-    try:
-        from huggingface_hub.constants import HF_HUB_CACHE
-    except ImportError:
-        return None
-
-    snapshots = Path(HF_HUB_CACHE) / "models--convaiinnovations--laya" / "snapshots"
-    if not snapshots.is_dir():
-        return None
-
-    checkpoint_files = (
-        "rl_agent_config.json",
-        "model.safetensors",
-        "tokenizer/tokenizer.json",
-        "tokenizer/tokenizer_config.json",
-        "encoder/config.json",
-    )
-    complete_snapshots = sorted(
-        (path for path in snapshots.iterdir() if path.is_dir()),
-        key=lambda path: path.stat().st_mtime,
-        reverse=True,
-    )
-    for snapshot in complete_snapshots:
-        english_complete = all(
-            (snapshot / filename).is_file() and (snapshot / filename).stat().st_size > 0
-            for filename in checkpoint_files
-        )
-        multilingual = snapshot / "multilingual"
-        multilingual_complete = all(
-            (multilingual / filename).is_file() and (multilingual / filename).stat().st_size > 0
-            for filename in checkpoint_files
-        )
-        if english_complete and multilingual_complete:
-            return {
-                "english": str(snapshot),
-                "multilingual": str(multilingual),
-            }
-    return None
-
-
 def get_parser_mode() -> str:
-    mode = (os.environ.get("PARSER_MODE") or "parse").strip().lower()
-    if mode == "laya":
-        return "laya"
     return "parse"
 
 
@@ -568,12 +431,8 @@ def get_waiting_type() -> str:
 def decide_action(response: dict, audit: Optional[dict] = None) -> dict:
     parsed = parse_api_response(response)
     if audit is not None:
-        audit["parser_action"] = parsed.get("action")
-    if get_parser_mode() != "laya" or parsed.get("action") != "UNKNOWN":
-        if audit is not None:
-            audit.update(laya_invoked=False, laya_status="not_needed")
-        return parsed
-    return decide_with_laya(response, audit=audit)
+        audit.update(parser_action=parsed.get("action"), laya_invoked=False, laya_status="disabled_online")
+    return parsed
 
 
 def _write_laya_audit(response: dict, api: dict, parsed: dict, audit: dict) -> None:

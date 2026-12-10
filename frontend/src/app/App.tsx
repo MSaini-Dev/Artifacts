@@ -22,12 +22,11 @@ import {
   LoaderCircle,
   List,
   Maximize2,
-  Mic2,
   MessageSquare,
   Minimize2,
   MoreHorizontal,
   Moon,
-  Network,
+  LogOut,
   Paperclip,
   PanelLeft,
   Pencil,
@@ -42,14 +41,12 @@ import {
   Sun,
   Trash2,
   Users,
-  Volume2,
   Wrench,
   X,
   type LucideIcon,
 } from "lucide-react"
 import { useTheme } from "next-themes"
 import { toast } from "sonner"
-import { useChatSpeech } from "@/modules/playground/useChatSpeech"
 import {
   apiRequest,
   jsonBody,
@@ -115,7 +112,6 @@ import WorkflowPage from "@/modules/workflow/WorkflowPage"
 import MasterFlowPage from "@/modules/workflow/MasterFlowPage"
 import MeshPage from "@/modules/mesh/MeshPage"
 import AgentsPage from "@/modules/agents/AgentsPage"
-import PlaygroundPage from "@/modules/playground/PlaygroundPage"
 import "@/modules/mesh/MeshPage.css"
 import {
   Tooltip,
@@ -124,7 +120,7 @@ import {
   TooltipTrigger,
 } from "@/shared/components/ui/tooltip"
 
-type Page = "chat" | "agents" | "mesh" | "tools" | "db" | "logs" | "flow" | "playground"
+type Page = "chat" | "agents" | "mesh" | "tools" | "db" | "logs" | "flow"
 type EntityKind = "provider" | "model" | "key"
 type EntityRecord = Provider | Model | ApiKey
 type EntityForm = Record<string, string>
@@ -155,12 +151,9 @@ type ActivitySocketEvent = {
 const navigation: { id: Page; label: string; icon: LucideIcon }[] = [
   { id: "chat", label: "Chat", icon: MessageSquare },
   { id: "agents", label: "Agents", icon: Users },
-  { id: "mesh", label: "Mesh", icon: Network },
-  { id: "tools", label: "Tools", icon: Wrench },
   { id: "db", label: "Database", icon: Database },
   { id: "logs", label: "Logs", icon: ScrollText },
   { id: "flow", label: "Flow", icon: GitBranch },
-  { id: "playground", label: "Playground", icon: Mic2 },
 ]
 
 function pageFromHash(): Page {
@@ -177,7 +170,6 @@ const pageCopy: Record<Page, { title: string; description: string }> = {
   db: { title: "Database", description: "Manage providers, models, and environment key references." },
   logs: { title: "Execution logs", description: "Trace conversations, LLM tasks, retries, and tool executions." },
   flow: { title: "Project flow", description: "Replay agent handoffs, tool approvals, results, and memory events." },
-  playground: { title: "Voice Playground", description: "Record, submit, transcribe, and play a spoken reply." },
 }
 
 function messageOf(error: unknown): string {
@@ -747,194 +739,6 @@ function EmptyState({
   )
 }
 
-function ChatPushToTalkButton({
-  disabled,
-  onRecord,
-  onTranscript,
-}: {
-  disabled: boolean
-  onRecord: () => void
-  onTranscript: (transcript: string) => void
-}) {
-  const [recording, setRecording] = useState(false)
-  const [transcribing, setTranscribing] = useState(false)
-  const heldRef = useRef(false)
-  const startingRef = useRef(false)
-  const submitRef = useRef(false)
-  const transcriptionRef = useRef<AbortController | null>(null)
-  const transcriptCallbackRef = useRef(onTranscript)
-  const recorderRef = useRef<MediaRecorder | null>(null)
-  const streamRef = useRef<MediaStream | null>(null)
-  const chunksRef = useRef<Blob[]>([])
-
-  useEffect(() => {
-    transcriptCallbackRef.current = onTranscript
-  }, [onTranscript])
-
-  const stop = (submit: boolean) => {
-    if (!heldRef.current) return
-    heldRef.current = false
-    submitRef.current = submit
-    const recorder = recorderRef.current
-    if (recorder?.state === "recording") recorder.stop()
-  }
-
-  const start = async () => {
-    if (disabled || recording || transcribing || heldRef.current || startingRef.current || recorderRef.current) return
-    heldRef.current = true
-    startingRef.current = true
-    submitRef.current = false
-    onRecord()
-    try {
-      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-        throw new Error("Audio recording is not supported in this browser.")
-      }
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      if (!heldRef.current) {
-        stream.getTracks().forEach((track) => track.stop())
-        return
-      }
-      streamRef.current = stream
-      const mimeType = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"]
-        .find((type) => MediaRecorder.isTypeSupported(type))
-      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined)
-      recorderRef.current = recorder
-      chunksRef.current = []
-      recorder.ondataavailable = (event) => {
-        if (event.data.size > 0) chunksRef.current.push(event.data)
-      }
-      recorder.onerror = () => {
-        heldRef.current = false
-        submitRef.current = false
-        stream.getTracks().forEach((track) => track.stop())
-        streamRef.current = null
-        recorderRef.current = null
-        setRecording(false)
-        toast.error("The browser could not record audio.")
-      }
-      recorder.onstop = () => {
-        const submit = submitRef.current
-        submitRef.current = false
-        const audio = new Blob(chunksRef.current, { type: recorder.mimeType || "audio/webm" })
-        stream.getTracks().forEach((track) => track.stop())
-        streamRef.current = null
-        recorderRef.current = null
-        heldRef.current = false
-        setRecording(false)
-        if (!submit) return
-        if (audio.size === 0) {
-          toast.error("No audio was recorded. Hold the button longer and try again.")
-          return
-        }
-        void (async () => {
-          const request = new AbortController()
-          transcriptionRef.current = request
-          setTranscribing(true)
-          try {
-            const reader = new FileReader()
-            const audioBase64 = await new Promise<string>((resolve, reject) => {
-              reader.onerror = () => reject(new Error("Could not read the recording."))
-              reader.onload = () => {
-                if (typeof reader.result !== "string") {
-                  reject(new Error("Could not encode the recording."))
-                  return
-                }
-                resolve(reader.result.slice(reader.result.indexOf(",") + 1))
-              }
-              reader.readAsDataURL(audio)
-            })
-            const mime = audio.type.toLowerCase()
-            const mimeType = mime.startsWith("audio/webm")
-              ? "audio/webm"
-              : mime.startsWith("audio/mp4")
-                ? "audio/mp4"
-                : mime.startsWith("audio/ogg")
-                  ? "audio/ogg"
-                  : mime.split(";")[0]
-            const response = await apiRequest<{ transcript: string }>("/api/playground/transcribe", {
-              method: "POST",
-              body: jsonBody({ audio_base64: audioBase64, mime_type: mimeType }),
-              signal: request.signal,
-            })
-            if (!request.signal.aborted && response.transcript.trim()) {
-              transcriptCallbackRef.current(response.transcript)
-            }
-          } catch (error) {
-            if (request.signal.aborted) return
-            const message = messageOf(error)
-            toast.error(
-              message === "Not Found"
-                ? "Restart the Brain API to load the Playground transcription route."
-                : `Could not transcribe audio: ${message}`,
-            )
-          } finally {
-            if (!request.signal.aborted) setTranscribing(false)
-            if (transcriptionRef.current === request) transcriptionRef.current = null
-          }
-        })()
-      }
-      recorder.start()
-      setRecording(true)
-    } catch (error) {
-      heldRef.current = false
-      streamRef.current?.getTracks().forEach((track) => track.stop())
-      streamRef.current = null
-      recorderRef.current = null
-      setRecording(false)
-      toast.error(`Could not start recording: ${messageOf(error)}`)
-    } finally {
-      startingRef.current = false
-    }
-  }
-
-  useEffect(() => () => {
-    heldRef.current = false
-    submitRef.current = false
-    transcriptionRef.current?.abort()
-    if (recorderRef.current) {
-      recorderRef.current.onstop = null
-      recorderRef.current.onerror = null
-      if (recorderRef.current.state === "recording") recorderRef.current.stop()
-    }
-    streamRef.current?.getTracks().forEach((track) => track.stop())
-  }, [])
-
-  return (
-    <Button
-      type="button"
-      variant={recording ? "destructive" : "outline"}
-      size="icon"
-      disabled={disabled || transcribing}
-      aria-label={transcribing ? "Transcribing audio" : recording ? "Release to send" : "Hold to talk"}
-      aria-pressed={recording}
-      title={transcribing ? "Transcribing audio…" : recording ? "Release to send" : "Hold to talk"}
-      onPointerDown={(event) => {
-        if (event.button !== 0) return
-        event.preventDefault()
-        event.currentTarget.setPointerCapture(event.pointerId)
-        void start()
-      }}
-      onPointerUp={() => stop(true)}
-      onPointerCancel={() => stop(false)}
-      onLostPointerCapture={() => stop(false)}
-      onKeyDown={(event) => {
-        if (event.key !== " " && event.key !== "Enter") return
-        event.preventDefault()
-        void start()
-      }}
-      onKeyUp={(event) => {
-        if (event.key !== " " && event.key !== "Enter") return
-        event.preventDefault()
-        stop(true)
-      }}
-      onBlur={() => stop(false)}
-      className="touch-none"
-    >
-      {transcribing ? <LoaderCircle className="animate-spin" /> : <Mic2 />}
-    </Button>
-  )
-}
-
 function App() {
   const { resolvedTheme, setTheme } = useTheme()
   const [page, setPage] = useState<Page>(pageFromHash)
@@ -954,9 +758,6 @@ function App() {
   const [renameOpen, setRenameOpen] = useState(false)
   const [renameTitle, setRenameTitle] = useState("")
   const [chatText, setChatText] = useState("")
-  const speech = useChatSpeech(page === "chat" && chatViewMode === "chat")
-  const discardSpeech = speech.discard
-  useEffect(() => discardSpeech, [activeConversationId, chatViewMode, discardSpeech, page])
   const [attachedFile, setAttachedFile] = useState<File | null>(null)
   const chatFileInputRef = useRef<HTMLInputElement | null>(null)
   const [chatMode, setChatMode] = useState("agent")
@@ -1414,11 +1215,10 @@ function App() {
     }
   }
 
-  const sendMessage = async (input: string, file: File | null, preserveDraft = false) => {
+  const sendMessage = async (input: string, file: File | null) => {
     const text = input.trim()
     if ((!text && !file) || sendingRef.current) return
     sendingRef.current = true
-    discardSpeech()
 
     let message = text
     if (file) {
@@ -1433,10 +1233,8 @@ function App() {
     }
 
     setSending(true)
-    if (!preserveDraft) {
-      setChatText("")
-      setAttachedFile(null)
-    }
+    setChatText("")
+    setAttachedFile(null)
     const requestMode = chatMode
     const baseline = messages.reduce(
       (latest, message) => Math.max(latest, message.interactive_id || 0),
@@ -1545,7 +1343,6 @@ function App() {
           tool_activity: toolActivity,
         },
       ])
-      if (result.response) void speech.speak(result.response)
       await Promise.all([loadConversations(), loadStats()])
     } catch (error) {
       setMessages((current) => [
@@ -2258,6 +2055,11 @@ function App() {
           </nav>
 
           <div className="mt-auto flex flex-col items-center gap-2">
+            <form action="/auth/logout" method="post">
+              <Button type="submit" variant="ghost" size="icon-lg" aria-label="Sign out" title="Sign out">
+                <LogOut />
+              </Button>
+            </form>
             <Tooltip>
               <TooltipTrigger asChild>
                 <span className="flex size-9 items-center justify-center" aria-label={apiError ? "API offline" : "API connected"}>
@@ -2568,62 +2370,6 @@ function App() {
                   }}
                   className="shrink-0 border-t p-3 sm:px-6 sm:py-4"
                 >
-                  <div className="mx-auto mb-2 flex max-w-3xl flex-wrap items-center gap-2 text-xs">
-                    <Button
-                      type="button"
-                      variant={speech.enabled ? "secondary" : "outline"}
-                      size="sm"
-                      aria-label="Spoken replies"
-                      aria-pressed={speech.enabled}
-                      onClick={speech.toggle}
-                    >
-                      <Volume2 />
-                      {speech.enabled ? "Reply in voice" : "Reply in text"}
-                    </Button>
-                    {speech.enabled && (
-                      <>
-                        <select
-                          aria-label="Speech engine"
-                          className="h-8 rounded-md border bg-background px-2"
-                          value={speech.engine}
-                          onChange={(event) => speech.changeEngine(event.target.value === "coqui" ? "coqui" : "piper")}
-                        >
-                          <option value="piper">Piper</option>
-                          <option value="coqui">Coqui</option>
-                        </select>
-                        {Boolean(speech.catalog?.voices.length) && (
-                          <select
-                            aria-label="Reply voice"
-                            className="h-8 max-w-56 rounded-md border bg-background px-2"
-                            value={speech.voice}
-                            onChange={(event) => speech.setVoice(event.target.value)}
-                          >
-                            {speech.catalog?.voices.map((voice) => (
-                              <option key={voice} value={voice}>{voice.trim() || voice}</option>
-                            ))}
-                          </select>
-                        )}
-                        {Boolean(speech.catalog?.languages.length) && (
-                          <select
-                            aria-label="Reply language"
-                            className="h-8 rounded-md border bg-background px-2"
-                            value={speech.language}
-                            onChange={(event) => speech.setLanguage(event.target.value)}
-                          >
-                            {speech.catalog?.languages.map((language) => <option key={language}>{language}</option>)}
-                          </select>
-                        )}
-                        {speech.canPlay && (
-                          <Button type="button" variant="ghost" size="sm" onClick={speech.playing ? speech.stop : speech.replay}>
-                            {speech.playing ? "Stop reply" : "Play reply"}
-                          </Button>
-                        )}
-                        <span role="status" className="text-muted-foreground">
-                          {speech.status || speech.catalogError || (speech.catalog ? "" : "Loading voices…")}
-                        </span>
-                      </>
-                    )}
-                  </div>
                   <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-xl border bg-background p-2 shadow-xs focus-within:ring-2 focus-within:ring-ring/20">
                     <Input
                       ref={chatFileInputRef}
@@ -2668,20 +2414,6 @@ function App() {
                       >
                         <Paperclip />
                       </Button>
-                      <ChatPushToTalkButton
-                        key={activeConversationId ?? "new"}
-                        disabled={sending}
-                        onRecord={discardSpeech}
-                        onTranscript={(transcript) => {
-                          if (sendingRef.current) {
-                            setChatText((current) =>
-                              current.trim() ? `${current.trimEnd()} ${transcript}` : transcript,
-                            )
-                          } else {
-                            void sendMessage(transcript, null, true)
-                          }
-                        }}
-                      />
                       <Input
                         aria-label="Temperature"
                         type="number"
@@ -3330,7 +3062,6 @@ function App() {
               </section>
             )}
             {page === "flow" && <WorkflowPage />}
-            {page === "playground" && <PlaygroundPage />}
           </main>
         </div>
       </div>

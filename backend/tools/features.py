@@ -18,6 +18,8 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any, Callable, Optional, get_type_hints
 
+from backend.tools.online_policy import WORKSPACE_TOOLS
+
 TOOLS_DIR = Path(__file__).resolve().parent
 REGISTRY_FILE = Path(os.environ.get("ARYA_TOOLS_REGISTRY_PATH") or TOOLS_DIR / "tools_registry.json")
 logger = logging.getLogger(__name__)
@@ -197,11 +199,12 @@ def load_registry(force: bool = False) -> dict:
         try:
             data = json.loads(REGISTRY_FILE.read_text(encoding="utf-8"))
             tools = data.get("tools")
-            paths_exist = isinstance(tools, dict) and all(
-                not isinstance(info, dict)
-                or not info.get("path")
-                or Path(info["path"]).is_file()
-                for info in tools.values()
+            paths_exist = isinstance(tools, dict) and set(tools) == WORKSPACE_TOOLS and all(
+                isinstance(info, dict)
+                and info.get("module") == "backend.tools.google_workspace"
+                and info.get("function") == name
+                and Path(info.get("path", "")).resolve() == (TOOLS_DIR / "google_workspace.py").resolve()
+                for name, info in tools.items()
             )
             if paths_exist:
                 _registry_cache = data
@@ -289,84 +292,21 @@ def get_langchain_tools(force_reload: bool = False) -> list:
 # ------------------------------------------------------------------
 
 def _discover_tools() -> dict[str, dict]:
+    path = TOOLS_DIR / "google_workspace.py"
+    module = _load_module(str(path), "backend.tools.google_workspace")
     tools = {}
-
-    for file_path in sorted(TOOLS_DIR.glob("*.py")):
-        if file_path.name.startswith("_") or file_path.name == "features.py":
-            # features.py is special – we only expose create_tool & refresh
-            if file_path.name == "features.py":
-                tools["create_tool"] = {
-                    "parameter": {
-                        "file_name": {"required": True, "type": "str"},
-                        "content": {"required": True, "type": "str"},
-                        "mode": {"required": False, "type": "str", "default": "w"}
-                    },
-                    "description": "Create a new tool file inside backend/tools/ and refresh the registry so it becomes usable immediately.",
-                    "return": {"type": "dict"},
-                    "path": str(file_path),
-                    "module": "backend.tools.features",
-                    "function": "create_tool",
-                    "status": "valid",
-                    "error": None
-                }
-                tools["refresh_tools_registry"] = {
-                    "parameter": {},
-                    "description": "Force re-discovery of all tools and update the registry.",
-                    "return": {"type": "dict"},
-                    "path": str(file_path),
-                    "module": "backend.tools.features",
-                    "function": "refresh_tools_registry",
-                    "status": "valid",
-                    "error": None
-                }
-            continue
-
-        module_name = f"backend.tools.{file_path.stem}"
-        try:
-            module = _load_module(str(file_path), module_name)
-        except Exception as e:
-            tools[file_path.stem] = {
-                "status": "invalid",
-                "error": str(e),
-                "path": str(file_path),
-                "module": module_name,
-                "function": None
-            }
-            continue
-
-        # Prefer TOOL_NAME if defined and only one public function
-        public_funcs = [
-            (n, obj) for n, obj in inspect.getmembers(module, inspect.isfunction)
-            if not n.startswith("_") and obj.__module__ == module.__name__
-        ]
-
-        if not public_funcs:
-            tools[file_path.stem] = {
-                "status": "invalid",
-                "error": "No public function found",
-                "path": str(file_path),
-                "module": module_name,
-                "function": None
-            }
-            continue
-
-        explicit_name = getattr(module, "TOOL_NAME", None)
-        meta = getattr(module, "TOOL_META", None) or {}
-
-        for func_name, func in public_funcs:
-            tool_name = explicit_name if (len(public_funcs) == 1 and isinstance(explicit_name, str)) else func_name
-
-            tools[tool_name] = {
-                "parameter": meta.get("parameter") or _extract_params(func),
-                "description": meta.get("description") or (inspect.getdoc(func) or "").strip(),
-                "return": meta.get("return") or {},
-                "path": str(file_path),
-                "module": module_name,
-                "function": func_name,
-                "status": "valid",
-                "error": None
-            }
-
+    for name in sorted(WORKSPACE_TOOLS):
+        function = getattr(module, name)
+        tools[name] = {
+            "parameter": _extract_params(function),
+            "description": inspect.getdoc(function) or name,
+            "return": {},
+            "path": str(path),
+            "module": module.__name__,
+            "function": name,
+            "status": "valid",
+            "error": None,
+        }
     return tools
 
 

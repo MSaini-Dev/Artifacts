@@ -679,23 +679,15 @@ def upload_create_drive_file(
     name: str,
     mime_type: str = "application/octet-stream",
     parent_id: str = "",
-    local_file_path: str = "",
     content: str = "",
 ) -> dict:
-    """Create a Drive folder/file or upload a local file; provide local_file_path or text content for file uploads."""
-    from googleapiclient.http import MediaFileUpload, MediaInMemoryUpload
+    """Create a Drive folder or upload text supplied in the content argument."""
+    from googleapiclient.http import MediaInMemoryUpload
 
     metadata = {"name": name, "mimeType": mime_type}
     if parent_id:
         metadata["parents"] = [parent_id]
-    media = None
-    if local_file_path:
-        path = Path(local_file_path).expanduser()
-        if not path.is_file():
-            raise FileNotFoundError(f"Upload file not found: {path}")
-        media = MediaFileUpload(str(path), mimetype=mime_type, resumable=True)
-    elif content:
-        media = MediaInMemoryUpload(content.encode("utf-8"), mimetype=mime_type, resumable=True)
+    media = MediaInMemoryUpload(content.encode("utf-8"), mimetype=mime_type, resumable=True) if content else None
     return _drive().files().create(
         body=metadata,
         media_body=media,
@@ -1011,10 +1003,9 @@ def send_email(
     body: str,
     cc: str = "",
     bcc: str = "",
-    attachments: Optional[list] = None,
 ) -> dict:
-    """Send an email through Gmail, optionally with comma-separated Cc/Bcc recipients and local file attachments."""
-    raw = _email_message(to, subject, body, cc, bcc, attachments)
+    """Send a text email through Gmail, optionally with comma-separated Cc or Bcc recipients."""
+    raw = _email_message(to, subject, body, cc, bcc)
     return _gmail().users().messages().send(userId="me", body={"raw": raw}).execute()
 
 

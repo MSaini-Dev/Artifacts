@@ -1,10 +1,6 @@
 """Chat API endpoints."""
 
-import logging
-from typing import Literal
-
 from fastapi import APIRouter
-from pydantic import BaseModel, Field
 
 from ..shared import (
     AIMessage,
@@ -37,39 +33,6 @@ from ..schemas import (
 
 
 router = APIRouter()
-logger = logging.getLogger(__name__)
-
-
-class ChatSpeechRequest(BaseModel):
-    reply: str = Field(min_length=1, max_length=100_000)
-    engine: Literal["piper", "coqui"] = "piper"
-    voice: str = Field(default="", max_length=160)
-    language: str = Field(default="", max_length=32)
-
-
-@router.get("/api/chat/speech/voices")
-def handle_chat_voices(engine: Literal["piper", "coqui"] = "piper"):
-    from backend.chat_speech import list_chat_voices
-
-    try:
-        return list_chat_voices(engine)
-    except Exception as error:
-        logger.exception("Could not list %s voices", engine)
-        raise HTTPException(status_code=502, detail=str(error)) from error
-
-
-@router.post("/api/chat/speech")
-def handle_chat_speech(req: ChatSpeechRequest):
-    from backend.chat_speech import synthesize_chat_reply
-
-    try:
-        return synthesize_chat_reply(req.reply, req.engine, req.voice, req.language)
-    except ValueError as error:
-        raise HTTPException(status_code=400, detail=str(error)) from error
-    except Exception as error:
-        logger.exception("Chat synthesis failed for %s", req.engine)
-        raise HTTPException(status_code=502, detail=str(error)) from error
-
 
 @router.post("/api/chat")
 def handle_chat_message(req: ChatRequest):

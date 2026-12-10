@@ -208,17 +208,39 @@ export type LogDetails = {
   interactives: LogInteractive[]
 }
 
-export async function apiRequest<T>(
-  path: string,
-  init?: RequestInit,
-): Promise<T> {
-  const response = await fetch(path, {
+let pendingRefresh: Promise<boolean> | null = null
+let lastRefresh = 0
+
+function refreshSession(): Promise<boolean> {
+  if (Date.now() - lastRefresh < 1000) return Promise.resolve(true)
+  if (!pendingRefresh) {
+    pendingRefresh = fetch("/auth/refresh", { method: "POST" })
+      .then((response) => {
+        if (response.ok) lastRefresh = Date.now()
+        return response.ok
+      })
+      .catch(() => false)
+      .finally(() => { pendingRefresh = null })
+  }
+  return pendingRefresh
+}
+
+export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
+  const request = {
     ...init,
     headers: {
       ...(init?.body ? { "Content-Type": "application/json" } : {}),
       ...init?.headers,
     },
-  })
+  }
+  let response = await fetch(path, request)
+  if (response.status === 401) {
+    if (!(await refreshSession())) {
+      window.location.assign("/auth/login")
+      throw new Error("Sign in required.")
+    }
+    response = await fetch(path, request)
+  }
 
   if (!response.ok) {
     const body = await response.text()

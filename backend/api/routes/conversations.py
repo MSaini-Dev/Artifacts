@@ -13,9 +13,7 @@ from ..shared import (
     _looks_like_tool_call,
     create_conversation,
     get_db_connection,
-    hmac,
     init_logging_schema,
-    ipaddress,
     json,
     os,
     register_client,
@@ -215,21 +213,7 @@ async def stream_conversation_activity(
     after_interaction_id: int = 0,
 ):
     """Push tool execution changes to a chat client over a persistent socket."""
-    client_host = websocket.client.host if websocket.client else ""
-    try:
-        is_loopback = ipaddress.ip_address(client_host).is_loopback
-    except ValueError:
-        is_loopback = False
-
-    if not is_loopback:
-        expected_token = os.environ.get("MESH_AGENT_TOKEN", "")
-        supplied_token = websocket.headers.get("X-Mesh-Agent-Token", "")
-        if not expected_token or not supplied_token or not hmac.compare_digest(
-            supplied_token, expected_token
-        ):
-            await websocket.close(code=4403)
-            return
-
+    # OnlineAuthMiddleware validates the cookie and origin before the handshake.
     with get_db_connection() as conn:
         conversation = conn.execute(
             "SELECT Next_Interaction_Id FROM Conversation WHERE ID = ?",

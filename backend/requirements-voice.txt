@@ -1,5 +1,0 @@
-# Optional local engines for spoken replies in Chat. Coqui also uses PyTorch and torchaudio.
-piper-tts>=1.2,<2
-coqui-tts[codec]>=0.28,<0.29
-soundfile>=0.12
-markdown-it-py>=3
