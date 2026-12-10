@@ -208,7 +208,7 @@ function ApiStepNode({ data, id, selected }: NodeProps<FlowNode>) {
         {data.envVar && <code className="api-step__env-tag">{data.envVar}</code>}
       </header>
       <strong className="api-step__title">{data.title}</strong>
-      {hosted && id === "laya-decision" && <a href="#chat" className="nodrag underline">Explore guided recovery in Chat</a>}
+      {hosted && id === "laya-decision" && <a href="#chat" className="nodrag underline">Open Chat to select guided recovery</a>}
       <p className="api-step__description">{data.description}</p>
       {data.kind === "condition" ? (
         <>

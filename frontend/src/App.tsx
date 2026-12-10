@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react"
-import { hosted, readRecovery, type RecoveryScreen } from "@/lib/hosted"
+import { hosted, readHostedReply, readRecovery, type RecoveryScreen } from "@/lib/hosted"
 import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import {
@@ -592,7 +592,7 @@ function AssistantChatBubble({ message }: { message: ChatMessage }) {
     <div className={`max-w-[90%] min-w-0 overflow-y-auto rounded-2xl bg-muted sm:max-w-[82%] ${expanded ? "max-h-[75vh]" : "max-h-80"}`}>
       <div className="space-y-2 px-4 pt-3">
         <div className="break-words text-sm leading-7">
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>
+          {hosted ? <span className="whitespace-pre-wrap">{message.content}</span> : <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>}
         </div>
       </div>
       <div className="sticky bottom-0 flex items-center gap-1 border-t border-border/50 bg-muted/95 px-3 py-2 backdrop-blur">
@@ -677,7 +677,9 @@ function App() {
   const [renameOpen, setRenameOpen] = useState(false)
   const [renameTitle, setRenameTitle] = useState("")
   const [chatText, setChatText] = useState("")
-  const [chatMode, setChatMode] = useState("agent")
+  const [chatMode, setChatMode] = useState(hosted ? "direct" : "agent")
+  const hostedRequest = useRef<AbortController | null>(null)
+  const guided = hosted && chatMode === "guided"
   const [temperature, setTemperature] = useState("0.2")
   const [maxTurns, setMaxTurns] = useState("20")
   const [sending, setSending] = useState(false)
@@ -1019,7 +1021,28 @@ function App() {
     const text = chatText.trim()
     if (!text || sending) return
 
-    if (hosted) {
+    if (hosted && !guided) {
+      const controller = new AbortController()
+      hostedRequest.current = controller
+      setSending(true)
+      setApiError(null)
+      try {
+        const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(30000)])
+        const reply = await readHostedReply(messages, text, signal)
+        setMessages(previous => [...previous,
+          { id: crypto.randomUUID(), role: "user", content: text },
+          { id: crypto.randomUUID(), role: "assistant", content: reply },
+        ])
+        setChatText("")
+      } catch (error) {
+        setApiError(controller.signal.aborted ? "Chat request cancelled." : messageOf(error))
+      } finally {
+        hostedRequest.current = null
+        setSending(false)
+      }
+      return
+    }
+    if (guided) {
       if (recoveryBusy) return
       setChatText("")
       const input = text.toLowerCase().replace(/\s+/g, " ")
@@ -1642,7 +1665,7 @@ function App() {
                             <Search className="absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
                             <Input className="pl-9" placeholder="Search chats" value={historySearch} onChange={(event) => setHistorySearch(event.target.value)} />
                           </div>
-                          <Button size="icon" disabled={recoveryBusy} aria-label="New chat" onClick={() => void createConversation()}><Plus /></Button>
+                          <Button size="icon" disabled={recoveryBusy || (hosted && sending)} aria-label="New chat" onClick={() => void createConversation()}><Plus /></Button>
                         </div>
                         <ScrollArea className="min-h-0 flex-1">
                           <div className="grid gap-1 p-2">
@@ -1681,22 +1704,25 @@ function App() {
                           </Button>
                         )}
                       </div>
-                      <p className="text-xs text-muted-foreground">{hosted ? "Guided recovery" : chatMode === "agent" ? "Autonomous agent" : "Direct model"}</p>
+                      <p className="text-xs text-muted-foreground">{guided ? "Guided recovery" : chatMode === "agent" ? "Autonomous agent" : "Direct model"}</p>
                     </div>
                   </div>
 
                   <div className="flex shrink-0 items-center gap-2">
-                    <Select disabled={hosted} value={hosted ? "guided" : chatMode} onValueChange={setChatMode}>
+                    <Select disabled={hosted && (sending || recoveryBusy)} value={chatMode} onValueChange={mode => {
+                      if (hosted) void createConversation()
+                      setChatMode(mode)
+                    }}>
                       <SelectTrigger className="h-8 w-[132px] text-xs sm:w-[160px]">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
                         {hosted && <SelectItem value="guided">Guided recovery</SelectItem>}
-                        <SelectItem value="agent">Autonomous agent</SelectItem>
+                        {!hosted && <SelectItem value="agent">Autonomous agent</SelectItem>}
                         <SelectItem value="direct">Direct model</SelectItem>
                       </SelectContent>
                     </Select>
-                    <Button variant="outline" size="icon" disabled={recoveryBusy} aria-label="New chat" onClick={() => void createConversation()}>
+                    <Button variant="outline" size="icon" disabled={recoveryBusy || (hosted && sending)} aria-label="New chat" onClick={() => void createConversation()}>
                       <Plus />
                     </Button>
                     {activeConversationId !== null && (
@@ -1720,7 +1746,7 @@ function App() {
                         <div className="rounded-2xl bg-muted p-4"><Brain className="size-7 text-muted-foreground" /></div>
                         <div className="space-y-1">
                           <h2 className="text-lg font-semibold">What can I help with?</h2>
-                          <p className="text-sm text-muted-foreground">{hosted ? "Explore how Brain Studio handles a failed provider request." : "Ask a question or describe a task for your assistant."}</p>
+                          <p className="text-sm text-muted-foreground">{guided ? "Explore how Brain Studio handles a failed provider request." : hosted ? "Ask a question to chat with the hosted model." : "Ask a question or describe a task for your assistant."}</p>
                         </div>
                       </div>
                     ) : (
@@ -1757,7 +1783,7 @@ function App() {
                   </div>
                 </ScrollArea>
 
-                {hosted && recovery && recovery.choices.length > 0 && (
+                {guided && recovery && recovery.choices.length > 0 && (
                   <div className="shrink-0 px-3 pt-2 sm:px-6">
                     <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-2 rounded-xl border bg-background p-2 shadow-xs">
                       {recovery.choices.map(choice => (
@@ -1776,7 +1802,9 @@ function App() {
                   <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-xl border bg-background p-2 shadow-xs focus-within:ring-2 focus-within:ring-ring/20">
                     <Textarea
                       aria-label="Message"
-                      placeholder={hosted ? "Type a choice…" : "Message your assistant…"}
+                      readOnly={hosted && sending}
+                      maxLength={hosted && !guided ? 4000 : undefined}
+                      placeholder={guided ? "Type a choice…" : "Message your assistant…"}
                       value={chatText}
                       onChange={(event) => setChatText(event.target.value)}
                       onKeyDown={(event) => {
@@ -1812,6 +1840,7 @@ function App() {
                         className="hidden h-8 w-[68px] text-xs sm:block"
                       />
                       </>}
+                      {hosted && sending && <Button type="button" variant="outline" onClick={() => hostedRequest.current?.abort()}>Cancel</Button>}
                       <Button type="submit" size="icon" disabled={sending || recoveryBusy || !chatText.trim()} aria-label="Send message">
                         {sending ? <LoaderCircle className="animate-spin" /> : <Send />}
                       </Button>

@@ -32,11 +32,27 @@ def main(url, evidence=None):
                 expect(button("Add key")).to_be_disabled()
             if label == "Mesh":
                 expect(button("Connect to Mesh peer")).to_be_disabled()
-        page.get_by_role("link", name="Explore guided recovery in Chat").evaluate("(link) => link.click()")
+        page.get_by_role("link", name="Open Chat to select guided recovery").evaluate("(link) => link.click()")
         expect(page.get_by_role("heading", name="What can I help with?")).to_be_visible()
         expect(button("Explore a routing failure")).to_have_count(0)
         expect(button("View project flow")).to_have_count(0)
         composer = page.get_by_role("textbox", name="Message", exact=True)
+        # Simulate only the same-origin Vercel function. Railway remains the real local handler.
+        prompts = []
+        def chat(route):
+            prompts.append(route.request.post_data_json["messages"])
+            route.fulfill(json={"reply": "A synthetic reply about lunar orbits."})
+        page.route(url.rstrip("/") + "/api/chat", chat)
+        composer.fill("Explain lunar orbits.")
+        composer.press("Enter")
+        expect(page.get_by_text("A synthetic reply about lunar orbits.", exact=True)).to_be_visible()
+        composer.fill("What about their shape?")
+        button("Send message").click()
+        expect(page.get_by_text("A synthetic reply about lunar orbits.", exact=True)).to_have_count(2)
+        assert [m["role"] for m in prompts[1]] == ["user", "assistant", "user"]
+        assert not any("/api/recovery" in req.url for req in requests)
+        page.get_by_role("combobox").click()
+        page.get_by_role("option", name="Guided recovery").click()
         composer.fill("Start")
         composer.press("Enter")
         expect(button("Cool down the provider")).to_be_visible()
@@ -85,7 +101,7 @@ def main(url, evidence=None):
         for request in requests:
             target = urlsplit(request.url)
             if target.netloc == urlsplit(url).netloc:
-                assert target.path == "/" or target.path.startswith("/assets/"), target.path
+                assert target.path in ["/", "/api/chat"] or target.path.startswith("/assets/"), target.path
             else:
                 assert target.path.startswith("/api/recovery") and not target.query, target.path
         browser.close()
