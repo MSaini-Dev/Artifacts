@@ -1,0 +1,37 @@
+[
+  {
+    "id": "chatgpt-arya-benchmark-001",
+    "title": "Arya reporting preferences",
+    "create_time": 1765152000,
+    "mapping": {
+      "root": {
+        "id": "root",
+        "message": null,
+        "parent": null,
+        "children": ["user-1"]
+      },
+      "user-1": {
+        "id": "user-1",
+        "message": {
+          "id": "user-1",
+          "author": {"role": "user"},
+          "create_time": 1765152000,
+          "content": {"content_type": "text", "parts": ["Remember that weekly status reports should be concise and use CSV tables."]}
+        },
+        "parent": "root",
+        "children": ["assistant-1"]
+      },
+      "assistant-1": {
+        "id": "assistant-1",
+        "message": {
+          "id": "assistant-1",
+          "author": {"role": "assistant"},
+          "create_time": 1765152060,
+          "content": {"content_type": "text", "parts": ["I will use concise CSV tables for weekly status reports."]}
+        },
+        "parent": "user-1",
+        "children": []
+      }
+    }
+  }
+]

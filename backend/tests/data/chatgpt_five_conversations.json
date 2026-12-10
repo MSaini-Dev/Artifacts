@@ -1,0 +1,52 @@
+[
+  {
+    "id": "fact-1",
+    "title": "Project preference",
+    "create_time": 1765152000,
+    "mapping": {
+      "root": {"message": null, "children": ["u1"]},
+      "u1": {"message": {"author": {"role": "user"}, "create_time": 1765152000, "content": {"parts": ["Prefer Python for Arya backend services."]}}, "parent": "root", "children": ["a1"]},
+      "a1": {"message": {"author": {"role": "assistant"}, "create_time": 1765152060, "content": {"parts": ["I will treat Python as the preferred implementation language for backend work."]}}, "parent": "u1", "children": []}
+    }
+  },
+  {
+    "id": "fact-2",
+    "title": "Reporting format",
+    "create_time": 1765153000,
+    "mapping": {
+      "root": {"message": null, "children": ["u2"]},
+      "u2": {"message": {"author": {"role": "user"}, "create_time": 1765153000, "content": {"parts": ["Weekly status reports should be concise and use CSV tables."]}}, "parent": "root", "children": ["a2"]},
+      "a2": {"message": {"author": {"role": "assistant"}, "create_time": 1765153060, "content": {"parts": ["Understood: concise weekly reports with CSV tables."]}}, "parent": "u2", "children": []}
+    }
+  },
+  {
+    "id": "fact-3",
+    "title": "Agent decision",
+    "create_time": 1765154000,
+    "mapping": {
+      "root": {"message": null, "children": ["u3"]},
+      "u3": {"message": {"author": {"role": "user"}, "create_time": 1765154000, "content": {"parts": ["Use planner v2 for DAG work only after recovery benchmarks pass."]}}, "parent": "root", "children": ["a3"]},
+      "a3": {"message": {"author": {"role": "assistant"}, "create_time": 1765154060, "content": {"parts": ["The v2 default should remain gated until benchmark acceptance."]}}, "parent": "u3", "children": []}
+    }
+  },
+  {
+    "id": "fact-4",
+    "title": "Testing experience",
+    "create_time": 1765155000,
+    "mapping": {
+      "root": {"message": null, "children": ["u4"]},
+      "u4": {"message": {"author": {"role": "user"}, "create_time": 1765155000, "content": {"parts": ["The team found hash embeddings fast but poor for semantic tool routing."]}}, "parent": "root", "children": ["a4"]},
+      "a4": {"message": {"author": {"role": "assistant"}, "create_time": 1765155060, "content": {"parts": ["Real embeddings should be tested before routing thresholds are finalized."]}}, "parent": "u4", "children": []}
+    }
+  },
+  {
+    "id": "fact-5",
+    "title": "Skill preference",
+    "create_time": 1765156000,
+    "mapping": {
+      "root": {"message": null, "children": ["u5"]},
+      "u5": {"message": {"author": {"role": "user"}, "create_time": 1765156000, "content": {"parts": ["I prefer focused implementation summaries, not long explanations."]}}, "parent": "root", "children": ["a5"]},
+      "a5": {"message": {"author": {"role": "assistant"}, "create_time": 1765156060, "content": {"parts": ["I will keep implementation summaries concise and evidence-based."]}}, "parent": "u5", "children": []}
+    }
+  }
+]

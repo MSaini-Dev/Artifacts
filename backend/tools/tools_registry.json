@@ -1,0 +1,2886 @@
+{
+  "type": "tools",
+  "tools": {
+    "browser_click": {
+      "parameter": {
+        "selector": {
+          "required": true,
+          "type": "str"
+        },
+        "text": {
+          "required": false,
+          "type": "Optional[str]",
+          "default": null
+        }
+      },
+      "description": "Click an element on the current page.\n\nArgs:\n    selector: CSS selector of the target element (e.g. 'button.submit', '#login').\n    text: Optional text to filter matching elements.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\browser_tools.py",
+      "module": "backend.tools.browser_tools",
+      "function": "browser_click",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "browser_close": {
+      "parameter": {},
+      "description": "Close the active browser window and end the browser session.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\browser_tools.py",
+      "module": "backend.tools.browser_tools",
+      "function": "browser_close",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "browser_evaluate": {
+      "parameter": {
+        "expression": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "Execute a JavaScript expression in the context of the active browser page.\n\nArgs:\n    expression: JavaScript snippet to execute (e.g. 'document.title', 'window.scrollBy(0, 500)').",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\browser_tools.py",
+      "module": "backend.tools.browser_tools",
+      "function": "browser_evaluate",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "browser_get_text": {
+      "parameter": {
+        "selector": {
+          "required": false,
+          "type": "Optional[str]",
+          "default": null
+        },
+        "max_chars": {
+          "required": false,
+          "type": "int",
+          "default": 15000
+        }
+      },
+      "description": "Extract readable text content from the current page or a specific element.\n\nArgs:\n    selector: Optional CSS selector to extract text from a specific section.\n    max_chars: Maximum characters to return (default 15000).",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\browser_tools.py",
+      "module": "backend.tools.browser_tools",
+      "function": "browser_get_text",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "browser_navigate": {
+      "parameter": {
+        "url": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "Navigate the currently active browser page to a new URL.\n\nArgs:\n    url: The destination address to load.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\browser_tools.py",
+      "module": "backend.tools.browser_tools",
+      "function": "browser_navigate",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "browser_open": {
+      "parameter": {
+        "url": {
+          "required": true,
+          "type": "str"
+        },
+        "headless": {
+          "required": false,
+          "type": "Optional[bool]",
+          "default": null
+        }
+      },
+      "description": "Open a URL in a real web browser (visible on desktop by default).\n\nArgs:\n    url: The web address to open (e.g. 'https://github.com').\n    headless: Whether to run in headless mode. Defaults to False (visible window).",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\browser_tools.py",
+      "module": "backend.tools.browser_tools",
+      "function": "browser_open",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "browser_screenshot": {
+      "parameter": {
+        "path": {
+          "required": false,
+          "type": "Optional[str]",
+          "default": null
+        },
+        "full_page": {
+          "required": false,
+          "type": "bool",
+          "default": false
+        }
+      },
+      "description": "Capture a screenshot of the current browser page.\n\nArgs:\n    path: Optional file path to save the screenshot image.\n    full_page: Whether to capture the entire scrollable page height.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\browser_tools.py",
+      "module": "backend.tools.browser_tools",
+      "function": "browser_screenshot",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "browser_type": {
+      "parameter": {
+        "selector": {
+          "required": true,
+          "type": "str"
+        },
+        "text": {
+          "required": true,
+          "type": "str"
+        },
+        "clear": {
+          "required": false,
+          "type": "bool",
+          "default": true
+        }
+      },
+      "description": "Type text into an input or textarea element on the current page.\n\nArgs:\n    selector: CSS selector of the input element.\n    text: The text to type into the field.\n    clear: Whether to clear existing content before typing (default True).",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\browser_tools.py",
+      "module": "backend.tools.browser_tools",
+      "function": "browser_type",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "capture_admin_image": {
+      "parameter": {},
+      "description": "Captures a frame from the default webcam, saves it to captured_photos/admin.jpg,\nand returns the image path and status.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\capture_admin_image.py",
+      "module": "backend.tools.capture_admin_image",
+      "function": "capture_admin_image",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "delete_tool": {
+      "parameter": {
+        "tool_name": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "Delete an unused tool by its name or file name from backend/tools/ and refresh the registry.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\delete_tool.py",
+      "module": "backend.tools.delete_tool",
+      "function": "delete_tool",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "clean_html": {
+      "parameter": {
+        "raw_html": {
+          "required": true
+        }
+      },
+      "description": "",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\dense_web_search.py",
+      "module": "backend.tools.dense_web_search",
+      "function": "clean_html",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "dense_web_search": {
+      "parameter": {
+        "queries": {
+          "required": true
+        },
+        "max_results_per_query": {
+          "required": false,
+          "default": 10
+        },
+        "depth": {
+          "required": false,
+          "default": "normal"
+        }
+      },
+      "description": "Accepts a natural-language research query or a list/string of queries.\nSupports multiple search queries for one research task.\nSearches the web using DuckDuckGo HTML and API fallback.\nCollects results from multiple sources, deduplicates URLs, extracts title, URL, source, snippet, publication date.\nReturns clean structured JSON string or dict.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\dense_web_search.py",
+      "module": "backend.tools.dense_web_search",
+      "function": "dense_web_search",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "search_duckduckgo_api": {
+      "parameter": {
+        "query": {
+          "required": true
+        },
+        "max_results": {
+          "required": false,
+          "default": 10
+        }
+      },
+      "description": "",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\dense_web_search.py",
+      "module": "backend.tools.dense_web_search",
+      "function": "search_duckduckgo_api",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "search_duckduckgo_html": {
+      "parameter": {
+        "query": {
+          "required": true
+        },
+        "max_results": {
+          "required": false,
+          "default": 10
+        }
+      },
+      "description": "",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\dense_web_search.py",
+      "module": "backend.tools.dense_web_search",
+      "function": "search_duckduckgo_html",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "detect_object_in_hand": {
+      "parameter": {},
+      "description": "Captures a frame from the default webcam, crops the hand region (typically lower-center or center),\nsaves the image, and uses simple analysis or returns the image path so Arya can describe it.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\detect_object_in_hand.py",
+      "module": "backend.tools.detect_object_in_hand",
+      "function": "detect_object_in_hand",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "detect_shirt_color": {
+      "parameter": {},
+      "description": "Captures a frame from the default webcam, detects the dominant color in the \ncentral region of the frame (where the user's shirt typically is), saves the \ncaptured image to disk, and returns a detailed report including the detected shirt color.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\detect_shirt_color.py",
+      "module": "backend.tools.detect_shirt_color",
+      "function": "detect_shirt_color",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "list_drive_folder_items": {
+      "parameter": {
+        "folder_id": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "List non-trashed items inside a Drive folder.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\drive_search.py",
+      "module": "backend.tools.drive_search",
+      "function": "list_drive_folder_items",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "list_drive_folders_by_name": {
+      "parameter": {
+        "names": {
+          "required": true,
+          "type": "List"
+        }
+      },
+      "description": "Search Drive for folders whose names match any supplied name.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\drive_search.py",
+      "module": "backend.tools.drive_search",
+      "function": "list_drive_folders_by_name",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "envelope_adapter": {
+      "parameter": {
+        "func": {
+          "required": true,
+          "type": "Callable[..., Any]"
+        }
+      },
+      "description": "Wrap a legacy or native tool function so it always returns a valid envelope.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\envelope.py",
+      "module": "backend.tools.envelope",
+      "function": "envelope_adapter",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "is_valid_envelope": {
+      "parameter": {
+        "value": {
+          "required": true,
+          "type": "Any"
+        }
+      },
+      "description": "Return True if value matches {status_code, message, data} with a valid status code.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\envelope.py",
+      "module": "backend.tools.envelope",
+      "function": "is_valid_envelope",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "make_envelope": {
+      "parameter": {
+        "status_code": {
+          "required": true,
+          "type": "int"
+        },
+        "message": {
+          "required": true,
+          "type": "str"
+        },
+        "data": {
+          "required": false,
+          "type": "Any",
+          "default": null
+        }
+      },
+      "description": "Construct a universal tool response envelope.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\envelope.py",
+      "module": "backend.tools.envelope",
+      "function": "make_envelope",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "wrap_tool_exception": {
+      "parameter": {
+        "exc": {
+          "required": true,
+          "type": "Exception"
+        }
+      },
+      "description": "Map an unhandled tool exception to an error envelope.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\envelope.py",
+      "module": "backend.tools.envelope",
+      "function": "wrap_tool_exception",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "wrap_tool_result": {
+      "parameter": {
+        "value": {
+          "required": true,
+          "type": "Any"
+        }
+      },
+      "description": "Normalize a raw tool return value into the universal envelope.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\envelope.py",
+      "module": "backend.tools.envelope",
+      "function": "wrap_tool_result",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "execute_command": {
+      "parameter": {
+        "command": {
+          "required": true,
+          "type": "str",
+          "description": "The shell command to execute. Can be a dense chain of commands."
+        },
+        "timeout": {
+          "required": false,
+          "type": "int",
+          "default": 60,
+          "description": "Timeout in seconds (default 60)."
+        },
+        "cwd": {
+          "required": false,
+          "type": "str",
+          "default": null,
+          "description": "Working directory for the command."
+        }
+      },
+      "description": "Execute a shell command and return stdout, stderr, and return code. Prefer dense multi-command chains using &&, ;, pipes when safe. Use for running code, installing packages, checking status, git operations, etc.",
+      "return": {
+        "type": "dict"
+      },
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\execute_command.py",
+      "module": "backend.tools.execute_command",
+      "function": "execute_command",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "scan_and_compare_face": {
+      "parameter": {},
+      "description": "Captures a frame from the default webcam, detects face mesh landmarks using MediaPipe,\ngenerates a unique normalized embedding/hash (Face ID), saves the reference face ID,\nand then prompts/captures a second frame to compare against the reference face ID\nwith a similarity score and match result.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\face_id_scanner.py",
+      "module": "backend.tools.face_id_scanner",
+      "function": "scan_and_compare_face",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "face_id_scan": {
+      "parameter": {
+        "mode": {
+          "required": false,
+          "default": "scan"
+        },
+        "profile_name": {
+          "required": false,
+          "default": "default"
+        }
+      },
+      "description": "Uses MediaPipe Face Mesh (or robust fallback) to scan a face from the webcam and convert it into a unique ID (face ID),\nor compare a new scan against a stored face ID.\n\nArgs:\n    mode (str): \"scan\" to capture and save face features, or \"compare\" to scan a new face and compare with the stored one.\n    profile_name (str): Identifier for the face profile.\n\nReturns:\n    dict: Status, message, and similarity score (if comparing) or face hash/ID.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\face_id_tool.py",
+      "module": "backend.tools.face_id_tool",
+      "function": "face_id_scan",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "create_tool": {
+      "parameter": {
+        "file_name": {
+          "required": true,
+          "type": "str"
+        },
+        "content": {
+          "required": true,
+          "type": "str"
+        },
+        "mode": {
+          "required": false,
+          "type": "str",
+          "default": "w"
+        }
+      },
+      "description": "Create a new tool file inside backend/tools/ and refresh the registry so it becomes usable immediately.",
+      "return": {
+        "type": "dict"
+      },
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\features.py",
+      "module": "backend.tools.features",
+      "function": "create_tool",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "refresh_tools_registry": {
+      "parameter": {},
+      "description": "Force re-discovery of all tools and update the registry.",
+      "return": {
+        "type": "dict"
+      },
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\features.py",
+      "module": "backend.tools.features",
+      "function": "refresh_tools_registry",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "create_directory": {
+      "parameter": {
+        "directory_path": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "Create a directory inside the project workspace or the user's home directory.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\file_ops.py",
+      "module": "backend.tools.file_ops",
+      "function": "create_directory",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "list_dir": {
+      "parameter": {
+        "dir_path": {
+          "required": false,
+          "type": "str",
+          "default": "."
+        },
+        "max_depth": {
+          "required": false,
+          "type": "int",
+          "default": 2
+        }
+      },
+      "description": "List directory structure up to max_depth. Ignores common junk folders.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\file_ops.py",
+      "module": "backend.tools.file_ops",
+      "function": "list_dir",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "read_file": {
+      "parameter": {
+        "file_path": {
+          "required": true,
+          "type": "str"
+        },
+        "start_line": {
+          "required": false,
+          "type": "Optional",
+          "default": null
+        },
+        "end_line": {
+          "required": false,
+          "type": "Optional",
+          "default": null
+        }
+      },
+      "description": "Read a file. Optionally return only a line range (1-indexed).\nReturns content + metadata.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\file_ops.py",
+      "module": "backend.tools.file_ops",
+      "function": "read_file",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "replace_in_file": {
+      "parameter": {
+        "file_path": {
+          "required": true,
+          "type": "str"
+        },
+        "old_text": {
+          "required": true,
+          "type": "str"
+        },
+        "new_text": {
+          "required": true,
+          "type": "str"
+        },
+        "replace_all": {
+          "required": false,
+          "type": "bool",
+          "default": true
+        }
+      },
+      "description": "Replace text in a file. Returns how many replacements were made.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\file_ops.py",
+      "module": "backend.tools.file_ops",
+      "function": "replace_in_file",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "write_file": {
+      "parameter": {
+        "file_path": {
+          "required": true,
+          "type": "str"
+        },
+        "content": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "Write content to a file. Creates parent directories if needed.\nOverwrites existing file.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\file_ops.py",
+      "module": "backend.tools.file_ops",
+      "function": "write_file",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "find_tools": {
+      "parameter": {
+        "query": {
+          "required": true,
+          "type": "str"
+        },
+        "agent_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        }
+      },
+      "description": "Search tools allowed for the calling agent's profile by keyword and unlock them for this task.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\find_tools.py",
+      "module": "backend.tools.find_tools",
+      "function": "find_tools",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "get_weather": {
+      "parameter": {
+        "lat": {
+          "required": true,
+          "type": "float"
+        },
+        "lon": {
+          "required": true,
+          "type": "float"
+        },
+        "days": {
+          "required": false,
+          "type": "int",
+          "default": 3
+        }
+      },
+      "description": "Fetch daily weather forecast from Open-Meteo.\nReturns a dict with keys: date, temperature_max, temperature_min, precipitation_probability, weathercode.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\get_weather.py",
+      "module": "backend.tools.get_weather",
+      "function": "get_weather",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "add_task": {
+      "parameter": {
+        "tasklist_id": {
+          "required": true,
+          "type": "str"
+        },
+        "title": {
+          "required": true,
+          "type": "str"
+        },
+        "notes": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "due": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "parent_task_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "previous_task_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        }
+      },
+      "description": "Add a task to a Google Tasks list, optionally with notes, due date, and parent/order placement.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "add_task",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "batch_read_sheet_values": {
+      "parameter": {
+        "spreadsheet_id": {
+          "required": true,
+          "type": "str"
+        },
+        "ranges": {
+          "required": false,
+          "type": "Optional",
+          "default": null
+        },
+        "value_render_option": {
+          "required": false,
+          "type": "str",
+          "default": "FORMATTED_VALUE"
+        },
+        "data_filters": {
+          "required": false,
+          "type": "Optional",
+          "default": null
+        }
+      },
+      "description": "Read multiple A1 ranges or data-filtered ranges from a Google spreadsheet in one request.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "batch_read_sheet_values",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "batch_update_sheet": {
+      "parameter": {
+        "spreadsheet_id": {
+          "required": true,
+          "type": "str"
+        },
+        "body": {
+          "required": true,
+          "type": "dict"
+        },
+        "value_input_option": {
+          "required": false,
+          "type": "str",
+          "default": "USER_ENTERED"
+        },
+        "operation": {
+          "required": false,
+          "type": "Literal",
+          "default": "values"
+        }
+      },
+      "description": "Batch update cell values, data-filtered values, or spreadsheet formatting/properties.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "batch_update_sheet",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "clear_sheet_values": {
+      "parameter": {
+        "spreadsheet_id": {
+          "required": true,
+          "type": "str"
+        },
+        "range": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "ranges": {
+          "required": false,
+          "type": "Optional",
+          "default": null
+        },
+        "data_filters": {
+          "required": false,
+          "type": "Optional",
+          "default": null
+        }
+      },
+      "description": "Clear one A1 range, multiple ranges, or data-filtered ranges without deleting formatting.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "clear_sheet_values",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "create_read_spreadsheet": {
+      "parameter": {
+        "operation": {
+          "required": true,
+          "type": "Literal"
+        },
+        "spreadsheet_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "title": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "body": {
+          "required": false,
+          "type": "Optional",
+          "default": null
+        },
+        "data_filters": {
+          "required": false,
+          "type": "Optional",
+          "default": null
+        }
+      },
+      "description": "Create a Google spreadsheet or read its metadata; operation is create, get, or get_by_data_filter.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "create_read_spreadsheet",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "create_tasklist": {
+      "parameter": {
+        "title": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "Create a new Google Tasks task list (a collection of tasks) with this title; does not list existing task lists.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "create_tasklist",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "delete_drive_files": {
+      "parameter": {
+        "file_ids": {
+          "required": true,
+          "type": "list"
+        },
+        "operation": {
+          "required": false,
+          "type": "Literal",
+          "default": "trash"
+        }
+      },
+      "description": "Delete or trash multiple Drive files; execution requires permission gateway approval.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "delete_drive_files",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "delete_restore_drive_file": {
+      "parameter": {
+        "file_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "operation": {
+          "required": false,
+          "type": "Literal",
+          "default": "trash"
+        },
+        "confirm_permanent": {
+          "required": false,
+          "type": "bool",
+          "default": false
+        }
+      },
+      "description": "Trash/restore/delete a file or empty trash; permanent_delete and empty_trash require confirm_permanent=true.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "delete_restore_drive_file",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "delete_task": {
+      "parameter": {
+        "tasklist_id": {
+          "required": true,
+          "type": "str"
+        },
+        "task_id": {
+          "required": true,
+          "type": "str"
+        },
+        "confirm_delete": {
+          "required": false,
+          "type": "bool",
+          "default": false
+        }
+      },
+      "description": "Permanently delete a Google Tasks task; requires confirm_delete=true.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "delete_task",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "delete_tasks": {
+      "parameter": {
+        "tasklist_id": {
+          "required": true,
+          "type": "str"
+        },
+        "task_ids": {
+          "required": true,
+          "type": "list"
+        }
+      },
+      "description": "Delete multiple tasks from a list; execution requires permission gateway approval.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "delete_tasks",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "download_export_drive_file": {
+      "parameter": {
+        "file_id": {
+          "required": true,
+          "type": "str"
+        },
+        "destination_path": {
+          "required": true,
+          "type": "str"
+        },
+        "export_mime_type": {
+          "required": false,
+          "type": "str",
+          "default": "application/pdf"
+        },
+        "max_bytes": {
+          "required": false,
+          "type": "int",
+          "default": 524288000
+        }
+      },
+      "description": "Download or export one Drive file. Use Desktop/filename for the actual desktop.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "download_export_drive_file",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "drive_download": {
+      "parameter": {
+        "file_ids": {
+          "required": false,
+          "type": "list[str] | None",
+          "default": null
+        },
+        "destination_dir": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "export_mime_type": {
+          "required": false,
+          "type": "str",
+          "default": "application/pdf"
+        },
+        "folder_name": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "folder_path": {
+          "required": false,
+          "type": "list[str] | None",
+          "default": null
+        }
+      },
+      "description": "Download file IDs, a named folder, or folder_path segments from My Drive. Preserve the folder tree.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "drive_download",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "drive_find": {
+      "parameter": {
+        "query": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "folder_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "page_size": {
+          "required": false,
+          "type": "int",
+          "default": 1000
+        }
+      },
+      "description": "Find Drive items by a plain filename fragment (query), optionally within folder_id.\n\nLeave query empty to list items. For exact folder names, use find_drive_folders.\nThe query parameter does not accept Drive filter expressions. Returns all pages.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "drive_find",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "find_drive_folders": {
+      "parameter": {
+        "name": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "parent_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "exact_match": {
+          "required": false,
+          "type": "bool",
+          "default": false
+        },
+        "page_size": {
+          "required": false,
+          "type": "int",
+          "default": 1000
+        },
+        "recursive": {
+          "required": false,
+          "type": "bool",
+          "default": false
+        }
+      },
+      "description": "Find Drive folders by plain name, optionally under one parent. Returns all pages.\n\nSet recursive=True to search every depth below parent_id or the My Drive root.\nRecursive matching ignores case and includes each match's relative_path as folder names.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "find_drive_folders",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "get_mailbox_activity": {
+      "parameter": {
+        "operation": {
+          "required": false,
+          "type": "Literal",
+          "default": "profile"
+        },
+        "start_history_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "history_types": {
+          "required": false,
+          "type": "Optional",
+          "default": null
+        },
+        "watch_body": {
+          "required": false,
+          "type": "Optional",
+          "default": null
+        }
+      },
+      "description": "Get mailbox profile/history or start/stop Gmail push notifications; watch requires watch_body with a topic.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "get_mailbox_activity",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "list_tasks": {
+      "parameter": {
+        "tasklist_id": {
+          "required": true,
+          "type": "str"
+        },
+        "show_completed": {
+          "required": false,
+          "type": "bool",
+          "default": true
+        },
+        "show_hidden": {
+          "required": false,
+          "type": "bool",
+          "default": false
+        },
+        "page_token": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        }
+      },
+      "description": "List individual tasks inside the specified Google Tasks tasklist_id, with pagination and optional completed/hidden tasks.\n\nThis does not enumerate task lists; use manage_tasklists(operation='list') for\nthe task-list collection itself.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "list_tasks",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "manage_drive_comments": {
+      "parameter": {
+        "file_id": {
+          "required": true,
+          "type": "str"
+        },
+        "operation": {
+          "required": true,
+          "type": "Literal"
+        },
+        "comment_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "reply_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "body": {
+          "required": false,
+          "type": "Optional",
+          "default": null
+        }
+      },
+      "description": "Manage Drive comments and replies; operation selects list/create/get/update/delete for comments or replies.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "manage_drive_comments",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "manage_drive_permissions": {
+      "parameter": {
+        "file_id": {
+          "required": true,
+          "type": "str"
+        },
+        "operation": {
+          "required": true,
+          "type": "Literal"
+        },
+        "permission_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "body": {
+          "required": false,
+          "type": "Optional",
+          "default": null
+        }
+      },
+      "description": "Manage Drive sharing; operation is list, get, create, update, or delete. Create/update use body as a permission.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "manage_drive_permissions",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "manage_drive_revisions": {
+      "parameter": {
+        "file_id": {
+          "required": true,
+          "type": "str"
+        },
+        "operation": {
+          "required": true,
+          "type": "Literal"
+        },
+        "revision_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "body": {
+          "required": false,
+          "type": "Optional",
+          "default": null
+        },
+        "include_content": {
+          "required": false,
+          "type": "bool",
+          "default": false
+        }
+      },
+      "description": "List, read, update, or delete Drive file revisions; set include_content to download revision bytes.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "manage_drive_revisions",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "manage_email_drafts": {
+      "parameter": {
+        "operation": {
+          "required": true,
+          "type": "Literal"
+        },
+        "draft_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "to": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "subject": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "body": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "cc": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "bcc": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        }
+      },
+      "description": "Create, list, read, update, delete, or send Gmail drafts; operation selects the draft action.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "manage_email_drafts",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "manage_email_labels": {
+      "parameter": {
+        "operation": {
+          "required": true,
+          "type": "Literal"
+        },
+        "label_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "body": {
+          "required": false,
+          "type": "Optional",
+          "default": null
+        }
+      },
+      "description": "Create, list, read, update, patch, or delete Gmail labels; operation selects the label action.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "manage_email_labels",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "manage_email_messages": {
+      "parameter": {
+        "operation": {
+          "required": true,
+          "type": "Literal"
+        },
+        "message_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "message_ids": {
+          "required": false,
+          "type": "Optional",
+          "default": null
+        },
+        "add_label_ids": {
+          "required": false,
+          "type": "Optional",
+          "default": null
+        },
+        "remove_label_ids": {
+          "required": false,
+          "type": "Optional",
+          "default": null
+        },
+        "thread_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "raw_message": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "never_mark_spam": {
+          "required": false,
+          "type": "bool",
+          "default": false
+        },
+        "process_for_calendar": {
+          "required": false,
+          "type": "bool",
+          "default": false
+        },
+        "internal_date_source": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "confirm_permanent": {
+          "required": false,
+          "type": "bool",
+          "default": false
+        }
+      },
+      "description": "Modify/trash/restore/delete messages or threads, batch-update messages, or import/insert raw mail; permanent deletes require confirmation.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "manage_email_messages",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "manage_gmail_settings": {
+      "parameter": {
+        "operation": {
+          "required": true,
+          "type": "Literal"
+        },
+        "item_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "body": {
+          "required": false,
+          "type": "Optional",
+          "default": null
+        },
+        "setting_type": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "email_address": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "key_pair_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "smime_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        }
+      },
+      "description": "Manage Gmail settings; operation explicitly selects filters, forwarding, aliases, delegates, IMAP/POP, S/MIME, or CSE.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "manage_gmail_settings",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "manage_shared_drives_and_access": {
+      "parameter": {
+        "operation": {
+          "required": true,
+          "type": "Literal"
+        },
+        "drive_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "file_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "proposal_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "approval_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "page_token": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "body": {
+          "required": false,
+          "type": "Optional",
+          "default": null
+        },
+        "app_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "operation_name": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "request_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "confirm_permanent": {
+          "required": false,
+          "type": "bool",
+          "default": false
+        }
+      },
+      "description": "Manage Drive account/shared-drive resources; operation selects about/apps/drives/access proposals/approvals/changes.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "manage_shared_drives_and_access",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "manage_sheets_and_metadata": {
+      "parameter": {
+        "spreadsheet_id": {
+          "required": true,
+          "type": "str"
+        },
+        "operation": {
+          "required": true,
+          "type": "Literal"
+        },
+        "sheet_id": {
+          "required": false,
+          "type": "int",
+          "default": 0
+        },
+        "title": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "body": {
+          "required": false,
+          "type": "Optional",
+          "default": null
+        },
+        "metadata_id": {
+          "required": false,
+          "type": "int",
+          "default": 0
+        }
+      },
+      "description": "Manage spreadsheet tabs and developer metadata; operation selects tab or metadata create/get/search/update/delete.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "manage_sheets_and_metadata",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "manage_tasklists": {
+      "parameter": {
+        "operation": {
+          "required": true,
+          "type": "Literal"
+        },
+        "tasklist_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "title": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "page_token": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "confirm_delete": {
+          "required": false,
+          "type": "bool",
+          "default": false
+        }
+      },
+      "description": "List or manage Google Tasks task lists (collections), not the individual tasks inside them.\n\nUse operation='list' to enumerate task lists and get their IDs and titles; follow\nnextPageToken with page_token until no token remains to count every list.\nUse 'get' with tasklist_id to read one list, 'update' with tasklist_id and title\nto rename it, or 'delete' with tasklist_id and confirm_delete=true to remove it\nand all of its tasks.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "manage_tasklists",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "read_drive_file": {
+      "parameter": {
+        "file_id": {
+          "required": true,
+          "type": "str"
+        },
+        "include_content": {
+          "required": false,
+          "type": "bool",
+          "default": false
+        },
+        "export_mime_type": {
+          "required": false,
+          "type": "str",
+          "default": "text/plain"
+        }
+      },
+      "description": "Read Drive file metadata, and optionally its text content or exported Google Workspace content.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "read_drive_file",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "read_email": {
+      "parameter": {
+        "message_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "thread_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "format": {
+          "required": false,
+          "type": "Literal",
+          "default": "full"
+        },
+        "attachment_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        }
+      },
+      "description": "Read a Gmail message/thread or an attachment; provide exactly one message_id or thread_id (message_id for attachments).",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "read_email",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "read_sheet_values": {
+      "parameter": {
+        "spreadsheet_id": {
+          "required": true,
+          "type": "str"
+        },
+        "range": {
+          "required": true,
+          "type": "str"
+        },
+        "value_render_option": {
+          "required": false,
+          "type": "str",
+          "default": "FORMATTED_VALUE"
+        }
+      },
+      "description": "Read values from a Google Sheets A1 range.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "read_sheet_values",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "refresh_google_workspace_token": {
+      "parameter": {},
+      "description": "Force-refresh and save the Google Workspace OAuth access token using the saved refresh token.\n\nUse after a Workspace API reports expired authorization. This does not open a\nbrowser or request consent; missing, revoked, or expired refresh authorization\nrequires the user to reconnect. Does not read or change Workspace data.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "refresh_google_workspace_token",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "search_drive_files": {
+      "parameter": {
+        "query": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "page_size": {
+          "required": false,
+          "type": "int",
+          "default": 20
+        },
+        "page_token": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "operation": {
+          "required": false,
+          "type": "Literal",
+          "default": "list"
+        },
+        "count": {
+          "required": false,
+          "type": "int",
+          "default": 10
+        }
+      },
+      "description": "Search/list files, generate IDs, or get a changes start token; operation is list, generate_ids, or get_start_page_token.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "search_drive_files",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "search_emails": {
+      "parameter": {
+        "query": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "page_size": {
+          "required": false,
+          "type": "int",
+          "default": 20
+        },
+        "page_token": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "include_spam_trash": {
+          "required": false,
+          "type": "bool",
+          "default": false
+        },
+        "resource": {
+          "required": false,
+          "type": "Literal",
+          "default": "messages"
+        }
+      },
+      "description": "Search Gmail messages or threads with Gmail query syntax; resource is messages or threads.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "search_emails",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "send_email": {
+      "parameter": {
+        "to": {
+          "required": true,
+          "type": "str"
+        },
+        "subject": {
+          "required": true,
+          "type": "str"
+        },
+        "body": {
+          "required": true,
+          "type": "str"
+        },
+        "cc": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "bcc": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "attachments": {
+          "required": false,
+          "type": "Optional",
+          "default": null
+        }
+      },
+      "description": "Send an email through Gmail, optionally with comma-separated Cc/Bcc recipients and local file attachments.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "send_email",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "tasks_manage": {
+      "parameter": {
+        "operation": {
+          "required": true,
+          "type": "Literal"
+        },
+        "tasklist_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "task_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "title": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "notes": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        }
+      },
+      "description": "List task lists or tasks, create a list or task, and update, complete, or reopen a task.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "tasks_manage",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "update_complete_task": {
+      "parameter": {
+        "tasklist_id": {
+          "required": true,
+          "type": "str"
+        },
+        "task_id": {
+          "required": true,
+          "type": "str"
+        },
+        "operation": {
+          "required": false,
+          "type": "Literal",
+          "default": "complete"
+        },
+        "title": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "notes": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "due": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        }
+      },
+      "description": "Complete, reopen, or update a Google Tasks task; operation is complete, reopen, or update.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "update_complete_task",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "update_move_copy_drive_file": {
+      "parameter": {
+        "file_id": {
+          "required": true,
+          "type": "str"
+        },
+        "operation": {
+          "required": true,
+          "type": "Literal"
+        },
+        "name": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "add_parent_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "remove_parent_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "local_file_path": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "destination_parent_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "label_modifications": {
+          "required": false,
+          "type": "Optional",
+          "default": null
+        },
+        "channel_body": {
+          "required": false,
+          "type": "Optional",
+          "default": null
+        }
+      },
+      "description": "Update, move, replace content, copy, list/modify labels, or watch a Drive file; set operation accordingly.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "update_move_copy_drive_file",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "upload_create_drive_file": {
+      "parameter": {
+        "name": {
+          "required": true,
+          "type": "str"
+        },
+        "mime_type": {
+          "required": false,
+          "type": "str",
+          "default": "application/octet-stream"
+        },
+        "parent_id": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "local_file_path": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "content": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        }
+      },
+      "description": "Create a Drive folder/file or upload a local file; provide local_file_path or text content for file uploads.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "upload_create_drive_file",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "write_sheet_values": {
+      "parameter": {
+        "spreadsheet_id": {
+          "required": true,
+          "type": "str"
+        },
+        "range": {
+          "required": true,
+          "type": "str"
+        },
+        "values": {
+          "required": true,
+          "type": "list"
+        },
+        "operation": {
+          "required": false,
+          "type": "Literal",
+          "default": "update"
+        },
+        "value_input_option": {
+          "required": false,
+          "type": "str",
+          "default": "USER_ENTERED"
+        }
+      },
+      "description": "Write cell values to a range or append rows; operation is update or append.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\google_workspace.py",
+      "module": "backend.tools.google_workspace",
+      "function": "write_sheet_values",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "list_drive_root_items": {
+      "parameter": {},
+      "description": "Return root item names, IDs, and MIME types across all result pages.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\list_drive_root_items_tool.py",
+      "module": "backend.tools.list_drive_root_items_tool",
+      "function": "list_drive_root_items",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "machine_copy_path": {
+      "parameter": {
+        "source": {
+          "required": true,
+          "type": "str"
+        },
+        "destination": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "Copy a file or directory tree.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\machine_files.py",
+      "module": "backend.tools.machine_files",
+      "function": "machine_copy_path",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "machine_delete_path": {
+      "parameter": {
+        "path": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "Delete a file or recursively remove a directory.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\machine_files.py",
+      "module": "backend.tools.machine_files",
+      "function": "machine_delete_path",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "machine_edit_file": {
+      "parameter": {
+        "path": {
+          "required": true,
+          "type": "str"
+        },
+        "old": {
+          "required": true,
+          "type": "str"
+        },
+        "new": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "Replace an exact string in a file with new content.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\machine_files.py",
+      "module": "backend.tools.machine_files",
+      "function": "machine_edit_file",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "machine_file_info": {
+      "parameter": {
+        "path": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "Get metadata for a file or directory.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\machine_files.py",
+      "module": "backend.tools.machine_files",
+      "function": "machine_file_info",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "machine_list_dir": {
+      "parameter": {
+        "path": {
+          "required": false,
+          "type": "str",
+          "default": "."
+        },
+        "max_depth": {
+          "required": false,
+          "type": "int",
+          "default": 2
+        }
+      },
+      "description": "List directory contents up to a maximum depth.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\machine_files.py",
+      "module": "backend.tools.machine_files",
+      "function": "machine_list_dir",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "machine_make_dir": {
+      "parameter": {
+        "path": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "Create a directory including any missing parent directories.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\machine_files.py",
+      "module": "backend.tools.machine_files",
+      "function": "machine_make_dir",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "machine_move_path": {
+      "parameter": {
+        "source": {
+          "required": true,
+          "type": "str"
+        },
+        "destination": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "Move or rename a file or directory to an exact, unused local path.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\machine_files.py",
+      "module": "backend.tools.machine_files",
+      "function": "machine_move_path",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "machine_read_file": {
+      "parameter": {
+        "path": {
+          "required": true,
+          "type": "str"
+        },
+        "offset": {
+          "required": false,
+          "type": "int",
+          "default": 0
+        },
+        "limit": {
+          "required": false,
+          "type": "Optional",
+          "default": null
+        }
+      },
+      "description": "Read a text file with optional line offset and limit.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\machine_files.py",
+      "module": "backend.tools.machine_files",
+      "function": "machine_read_file",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "machine_search_files": {
+      "parameter": {
+        "path": {
+          "required": false,
+          "type": "str",
+          "default": "."
+        },
+        "pattern": {
+          "required": false,
+          "type": "str",
+          "default": "*"
+        },
+        "query": {
+          "required": false,
+          "type": "Optional",
+          "default": null
+        }
+      },
+      "description": "Search for files matching glob pattern and optional content query.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\machine_files.py",
+      "module": "backend.tools.machine_files",
+      "function": "machine_search_files",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "machine_write_file": {
+      "parameter": {
+        "path": {
+          "required": true,
+          "type": "str"
+        },
+        "content": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "Write or overwrite content to a file. Creates parent directories automatically.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\machine_files.py",
+      "module": "backend.tools.machine_files",
+      "function": "machine_write_file",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "machine_list_installed_apps": {
+      "parameter": {},
+      "description": "List installed applications on the host machine.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\machine_system.py",
+      "module": "backend.tools.machine_system",
+      "function": "machine_list_installed_apps",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "machine_open_app": {
+      "parameter": {
+        "app_name": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "Launch an application on the host machine.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\machine_system.py",
+      "module": "backend.tools.machine_system",
+      "function": "machine_open_app",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "machine_open_path": {
+      "parameter": {
+        "path": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "Open a file or directory using the host default application.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\machine_system.py",
+      "module": "backend.tools.machine_system",
+      "function": "machine_open_path",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "machine_process_list": {
+      "parameter": {},
+      "description": "Enumerate running processes with PID, name, and resource info.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\machine_system.py",
+      "module": "backend.tools.machine_system",
+      "function": "machine_process_list",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "machine_process_stop": {
+      "parameter": {
+        "pid": {
+          "required": true,
+          "type": "int"
+        }
+      },
+      "description": "Terminate a running process by PID.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\machine_system.py",
+      "module": "backend.tools.machine_system",
+      "function": "machine_process_stop",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "machine_system_info": {
+      "parameter": {},
+      "description": "Retrieve host machine and operating system details.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\machine_system.py",
+      "module": "backend.tools.machine_system",
+      "function": "machine_system_info",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "machine_read_process_output": {
+      "parameter": {
+        "command": {
+          "required": true,
+          "type": "str",
+          "description": "The command line string to execute."
+        },
+        "timeout": {
+          "required": false,
+          "type": "int",
+          "default": 60,
+          "description": "Timeout in seconds."
+        },
+        "cwd": {
+          "required": false,
+          "type": "str",
+          "default": null,
+          "description": "Working directory."
+        }
+      },
+      "description": "Execute a terminal/PowerShell command on the host machine in a persistent session.",
+      "return": {
+        "type": "dict"
+      },
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\machine_terminal.py",
+      "module": "backend.tools.machine_terminal",
+      "function": "machine_read_process_output",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "machine_start_background_process": {
+      "parameter": {
+        "command": {
+          "required": true,
+          "type": "str",
+          "description": "The command line string to execute."
+        },
+        "timeout": {
+          "required": false,
+          "type": "int",
+          "default": 60,
+          "description": "Timeout in seconds."
+        },
+        "cwd": {
+          "required": false,
+          "type": "str",
+          "default": null,
+          "description": "Working directory."
+        }
+      },
+      "description": "Execute a terminal/PowerShell command on the host machine in a persistent session.",
+      "return": {
+        "type": "dict"
+      },
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\machine_terminal.py",
+      "module": "backend.tools.machine_terminal",
+      "function": "machine_start_background_process",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "machine_stop_process": {
+      "parameter": {
+        "command": {
+          "required": true,
+          "type": "str",
+          "description": "The command line string to execute."
+        },
+        "timeout": {
+          "required": false,
+          "type": "int",
+          "default": 60,
+          "description": "Timeout in seconds."
+        },
+        "cwd": {
+          "required": false,
+          "type": "str",
+          "default": null,
+          "description": "Working directory."
+        }
+      },
+      "description": "Execute a terminal/PowerShell command on the host machine in a persistent session.",
+      "return": {
+        "type": "dict"
+      },
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\machine_terminal.py",
+      "module": "backend.tools.machine_terminal",
+      "function": "machine_stop_process",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "machine_terminal_run": {
+      "parameter": {
+        "command": {
+          "required": true,
+          "type": "str",
+          "description": "The command line string to execute."
+        },
+        "timeout": {
+          "required": false,
+          "type": "int",
+          "default": 60,
+          "description": "Timeout in seconds."
+        },
+        "cwd": {
+          "required": false,
+          "type": "str",
+          "default": null,
+          "description": "Working directory."
+        }
+      },
+      "description": "Execute a terminal/PowerShell command on the host machine in a persistent session.",
+      "return": {
+        "type": "dict"
+      },
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\machine_terminal.py",
+      "module": "backend.tools.machine_terminal",
+      "function": "machine_terminal_run",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "music_add_tags": {
+      "parameter": {
+        "song_id": {
+          "required": true,
+          "type": "str"
+        },
+        "tags": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "Add comma-separated tags to a song in library.csv.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\music_tools.py",
+      "module": "backend.tools.music_tools",
+      "function": "music_add_tags",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "music_add_to_playlist": {
+      "parameter": {
+        "playlist_name": {
+          "required": true,
+          "type": "str"
+        },
+        "song_id_or_query": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "Add a song to a playlist by song ID or by searching title/artist.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\music_tools.py",
+      "module": "backend.tools.music_tools",
+      "function": "music_add_to_playlist",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "music_create_playlist": {
+      "parameter": {
+        "name": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "Create a new playlist CSV in playlists/.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\music_tools.py",
+      "module": "backend.tools.music_tools",
+      "function": "music_create_playlist",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "music_delete_playlist": {
+      "parameter": {
+        "playlist_name": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "Delete a playlist CSV.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\music_tools.py",
+      "module": "backend.tools.music_tools",
+      "function": "music_delete_playlist",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "music_download": {
+      "parameter": {
+        "youtube_url": {
+          "required": true,
+          "type": "str"
+        },
+        "quality": {
+          "required": false,
+          "type": "str",
+          "default": "192"
+        },
+        "language": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "tags": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        }
+      },
+      "description": "Download audio from a YouTube URL into songs/ and register it in library.csv.\n\nArgs:\n    youtube_url: The YouTube video URL to download.\n    quality: Audio quality ('96'/'low', '192'/'medium', '320'/'high', 'wav'/'lossless', 'm4a'/'aac').\n    language: Optional language of the song (e.g. Hindi, English, Punjabi).\n    tags: Optional comma-separated tags (e.g. party,happy,chill).",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\music_tools.py",
+      "module": "backend.tools.music_tools",
+      "function": "music_download",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "music_list_playlists": {
+      "parameter": {},
+      "description": "List all playlists in playlists/ with their song counts.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\music_tools.py",
+      "module": "backend.tools.music_tools",
+      "function": "music_list_playlists",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "music_list_songs": {
+      "parameter": {
+        "limit": {
+          "required": false,
+          "type": "int",
+          "default": 50
+        }
+      },
+      "description": "List songs in library.csv (up to `limit` rows).",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\music_tools.py",
+      "module": "backend.tools.music_tools",
+      "function": "music_list_songs",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "music_remove_from_playlist": {
+      "parameter": {
+        "playlist_name": {
+          "required": true,
+          "type": "str"
+        },
+        "song_id": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "Remove a song from a playlist by song ID.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\music_tools.py",
+      "module": "backend.tools.music_tools",
+      "function": "music_remove_from_playlist",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "music_rename_playlist": {
+      "parameter": {
+        "old_name": {
+          "required": true,
+          "type": "str"
+        },
+        "new_name": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "Rename an existing playlist.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\music_tools.py",
+      "module": "backend.tools.music_tools",
+      "function": "music_rename_playlist",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "music_search": {
+      "parameter": {
+        "keyword": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "Search library.csv by keyword across title, artist, language, tags, and filename.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\music_tools.py",
+      "module": "backend.tools.music_tools",
+      "function": "music_search",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "music_show_playlist": {
+      "parameter": {
+        "playlist_name": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "Show all songs inside a specific playlist with full metadata.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\music_tools.py",
+      "module": "backend.tools.music_tools",
+      "function": "music_show_playlist",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "music_update_metadata": {
+      "parameter": {
+        "song_id": {
+          "required": true,
+          "type": "str"
+        },
+        "title": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "artist": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "language": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        },
+        "tags": {
+          "required": false,
+          "type": "str",
+          "default": ""
+        }
+      },
+      "description": "Update metadata fields (title, artist, language, tags) for a song in library.csv.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\music_tools.py",
+      "module": "backend.tools.music_tools",
+      "function": "music_update_metadata",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "ask_agent": {
+      "parameter": {
+        "agent_name": {
+          "required": true,
+          "type": "str"
+        },
+        "question": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "Ask a peer specialist agent for assistance or information.\n\nArgs:\n    agent_name: ID of the specialist agent to ask (e.g. 'machine', 'web_researcher', 'google_cloud', 'browser', 'self_update').\n    question: Specific, self-contained question or task for the peer.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\peer_tools.py",
+      "module": "backend.tools.peer_tools",
+      "function": "ask_agent",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "read_file_base64": {
+      "parameter": {
+        "file_path": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "Read a file from the local filesystem and return its contents encoded as a base64 string.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\read_file_base64_tool.py",
+      "module": "backend.tools.read_file_base64_tool",
+      "function": "read_file_base64",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "read_id_strap": {
+      "parameter": {},
+      "description": "Captures a frame from the webcam, saves it to captured_photos/id_strap_capture.jpg,\nand returns the image path and status.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\read_id_strap.py",
+      "module": "backend.tools.read_id_strap",
+      "function": "read_id_strap",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "rename_local_folder": {
+      "parameter": {
+        "old_path": {
+          "required": true,
+          "type": "str"
+        },
+        "new_path": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\rename_local_folder.py",
+      "module": "backend.tools.rename_local_folder",
+      "function": "rename_local_folder",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "run_script": {
+      "parameter": {
+        "code": {
+          "required": true,
+          "type": "str"
+        },
+        "timeout_seconds": {
+          "required": false,
+          "type": "int",
+          "default": 120
+        },
+        "max_tool_calls": {
+          "required": false,
+          "type": "int",
+          "default": 50
+        }
+      },
+      "description": "Run constrained Python code; explicit tool(name, ...) calls use the permission gateway.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\run_script.py",
+      "module": "backend.tools.run_script",
+      "function": "run_script",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "list_project_files": {
+      "parameter": {
+        "directory": {
+          "required": false,
+          "type": "str",
+          "default": "."
+        },
+        "max_results": {
+          "required": false,
+          "type": "int",
+          "default": 200
+        }
+      },
+      "description": "List project source and configuration files without leaving the repository.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\self_update.py",
+      "module": "backend.tools.self_update",
+      "function": "list_project_files",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "read_project_file": {
+      "parameter": {
+        "file_path": {
+          "required": true,
+          "type": "str"
+        },
+        "start_line": {
+          "required": false,
+          "type": "Optional",
+          "default": null
+        },
+        "end_line": {
+          "required": false,
+          "type": "Optional",
+          "default": null
+        }
+      },
+      "description": "Read an Arya source, test, documentation, or configuration file.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\self_update.py",
+      "module": "backend.tools.self_update",
+      "function": "read_project_file",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "replace_project_text": {
+      "parameter": {
+        "file_path": {
+          "required": true,
+          "type": "str"
+        },
+        "old_text": {
+          "required": true,
+          "type": "str"
+        },
+        "new_text": {
+          "required": true,
+          "type": "str"
+        },
+        "replace_all": {
+          "required": false,
+          "type": "bool",
+          "default": false
+        }
+      },
+      "description": "Replace exact text in a source file inside Arya's repository.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\self_update.py",
+      "module": "backend.tools.self_update",
+      "function": "replace_project_text",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "run_project_command": {
+      "parameter": {
+        "command": {
+          "required": true,
+          "type": "List"
+        },
+        "timeout": {
+          "required": false,
+          "type": "int",
+          "default": 120
+        }
+      },
+      "description": "Run an approved project validation or read-only Git command at Arya's repository root.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\self_update.py",
+      "module": "backend.tools.self_update",
+      "function": "run_project_command",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "search_project_code": {
+      "parameter": {
+        "query": {
+          "required": true,
+          "type": "str"
+        },
+        "file_pattern": {
+          "required": false,
+          "type": "str",
+          "default": "**/*"
+        },
+        "max_results": {
+          "required": false,
+          "type": "int",
+          "default": 50
+        }
+      },
+      "description": "Search source, tests, documentation, and configuration inside Arya's repository.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\self_update.py",
+      "module": "backend.tools.self_update",
+      "function": "search_project_code",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "write_project_file": {
+      "parameter": {
+        "file_path": {
+          "required": true,
+          "type": "str"
+        },
+        "content": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "Create or update a source, test, documentation, or configuration file in Arya's repository.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\self_update.py",
+      "module": "backend.tools.self_update",
+      "function": "write_project_file",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    },
+    "restore_undo_snapshot": {
+      "parameter": {
+        "undo_id": {
+          "required": true,
+          "type": "str"
+        }
+      },
+      "description": "Restore a previously snapshotted file or directory backup by undo ID.",
+      "return": {},
+      "path": "E:\\Personal\\Code\\Project\\Assistant\\artifacts\\backend\\tools\\undo_tool.py",
+      "module": "backend.tools.undo_tool",
+      "function": "restore_undo_snapshot",
+      "status": "valid",
+      "error": null,
+      "enabled": true
+    }
+  }
+}

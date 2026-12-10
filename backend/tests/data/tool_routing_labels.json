@@ -1,0 +1,60 @@
+[
+  {
+    "query": "List all Google Tasks task lists and return their names and IDs.",
+    "candidate_tools": [
+      "manage_tasklists",
+      "refresh_google_workspace_token",
+      "list_tasks",
+      "add_task",
+      "create_tasklist",
+      "search_drive_files",
+      "download_export_drive_file"
+    ],
+    "relevant_tools": ["manage_tasklists"]
+  },
+  {
+    "query": "Refresh Google Workspace authorization, then list the task lists.",
+    "candidate_tools": [
+      "manage_tasklists",
+      "refresh_google_workspace_token",
+      "list_tasks",
+      "add_task",
+      "create_tasklist",
+      "search_drive_files",
+      "download_export_drive_file"
+    ],
+    "relevant_tools": [
+      "refresh_google_workspace_token",
+      "manage_tasklists"
+    ]
+  },
+  {
+    "query": "Search a Google Drive folder and download the matching file.",
+    "candidate_tools": [
+      "search_drive_files",
+      "download_export_drive_file",
+      "manage_tasklists",
+      "refresh_google_workspace_token",
+      "list_tasks",
+      "read_drive_file",
+      "add_task"
+    ],
+    "relevant_tools": [
+      "search_drive_files",
+      "download_export_drive_file"
+    ]
+  },
+  {
+    "query": "Create a new Google Tasks list called Home.",
+    "candidate_tools": [
+      "create_tasklist",
+      "manage_tasklists",
+      "refresh_google_workspace_token",
+      "search_drive_files",
+      "download_export_drive_file",
+      "list_tasks",
+      "add_task"
+    ],
+    "relevant_tools": ["create_tasklist"]
+  }
+]
