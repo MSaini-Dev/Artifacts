@@ -13,7 +13,7 @@ def main(url, evidence=None):
         browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
         page = browser.new_page(viewport={"width": 1280, "height": 800}, color_scheme="light")
         requests, sockets, errors = [], [], []
-        page.on("request", lambda req: requests.append(req.url))
+        page.on("request", lambda req: requests.append(req))
         page.on("websocket", lambda ws: sockets.append(ws.url))
         page.on("pageerror", lambda exc: errors.append(str(exc)))
         page.goto(url)
@@ -47,9 +47,36 @@ def main(url, evidence=None):
         expect(page.get_by_text("In this example the router", exact=False)).to_be_visible()
         button("New chat").click()
         expect(page.get_by_role("heading", name="What can I help with?")).to_be_visible()
+        for width, height in [(1280, 800), (390, 844)]:
+            page.set_viewport_size({"width": width, "height": height})
+            composer = page.get_by_role("textbox", name="Message", exact=True)
+            send = button("Send message")
+            expect(composer).to_be_in_viewport(ratio=1)
+            expect(send).to_be_in_viewport(ratio=1)
+            first = len(requests)
+            unknown_text = "![unrecognized](https://invalid.example/private-message)"
+            composer.fill(unknown_text)
+            composer.press("Enter")
+            expect(button("Cool down the model")).to_be_visible()
+            composer.fill("confirm")
+            send.click()
+            expect(page.get_by_text("Options: Cool down", exact=False)).to_be_visible()
+            composer.fill("  PROVIDER  ")
+            send.click()
+            expect(button("Confirm preview")).to_be_visible()
+            expect(composer).to_be_in_viewport(ratio=1)
+            composer.fill("confirm")
+            composer.press("Enter")
+            expect(page.get_by_text("In this example the router", exact=False)).to_be_visible()
+            traffic = requests[first:]
+            assert [urlsplit(r.url).path for r in traffic] == [
+                "/api/recovery", "/api/recovery/provider", "/api/recovery/provider/confirm"
+            ]
+            assert all(r.method == "GET" and not r.post_data and not urlsplit(r.url).query for r in traffic)
+            button("New chat").click()
         assert not sockets and not errors, (sockets, errors)
         for request in requests:
-            target = urlsplit(request)
+            target = urlsplit(request.url)
             if target.netloc == urlsplit(url).netloc:
                 assert target.path == "/" or target.path.startswith("/assets/"), target.path
             else:

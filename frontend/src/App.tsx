@@ -722,8 +722,8 @@ function App() {
   const [recoveryBusy, setRecoveryBusy] = useState(false)
   const latestRecovery = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (hosted && recovery && page === "chat") latestRecovery.current?.scrollIntoView({ block: "nearest" })
-  }, [recovery, page])
+    if (hosted && messages.length && page === "chat") latestRecovery.current?.scrollIntoView({ block: "nearest" })
+  }, [messages, page])
 
   async function chooseRecovery(path: string[], label: string) {
     setRecoveryBusy(true)
@@ -956,6 +956,7 @@ function App() {
     if (hosted) {
       setMessages([])
       setRecovery(null)
+      setChatText("")
       setRecoveryPath([])
       setApiError(null)
       return
@@ -1017,6 +1018,29 @@ function App() {
     event.preventDefault()
     const text = chatText.trim()
     if (!text || sending) return
+
+    if (hosted) {
+      if (recoveryBusy) return
+      setChatText("")
+      const input = text.toLowerCase().replace(/\s+/g, " ")
+      const atStart = !recovery || recovery.choices.length === 0
+      const scope = input === "api key" ? "key" : input
+      const choice = recovery?.choices.find(item => item.value === scope || item.label.toLowerCase() === input)
+      if (choice) {
+        await chooseRecovery([...recoveryPath, choice.value], text)
+      } else if (atStart && ["model", "provider", "key"].includes(scope)) {
+        await chooseRecovery([scope], text)
+      } else if (atStart || (recoveryPath.length === 1 && input === "choose another action")) {
+        await chooseRecovery([], text)
+      } else {
+        const options = recovery.choices.map(item => item.label).join(" · ")
+        setMessages(previous => [...previous,
+          { id: crypto.randomUUID(), role: "user", content: text },
+          { id: crypto.randomUUID(), role: "assistant", content: recovery.message + "\n\nOptions: " + options },
+        ])
+      }
+      return
+    }
 
     setSending(true)
     setChatText("")
@@ -1705,7 +1729,7 @@ function App() {
                           {message.role === "user" ? (
                             <div className="max-w-[90%] min-w-0 rounded-2xl bg-muted px-4 py-3 sm:max-w-[82%]">
                               <div className="break-words text-sm leading-7">
-                                <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>
+                                {hosted ? <span className="whitespace-pre-wrap">{message.content}</span> : <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>}
                               </div>
                             </div>
                           ) : (
@@ -1714,7 +1738,7 @@ function App() {
                         </article>
                       ))
                     )}
-                    {hosted && recovery && <div ref={latestRecovery} />}
+                    {hosted && <div ref={latestRecovery} />}
                     {sending && (
                       <div className="grid gap-2 text-sm text-muted-foreground">
                         <div className="flex items-center gap-2">
@@ -1733,8 +1757,8 @@ function App() {
                   </div>
                 </ScrollArea>
 
-                {hosted ? (
-                  <div className="shrink-0 border-t p-3 sm:px-6 sm:py-4">
+                {hosted && (
+                  <div className="shrink-0 px-3 pt-2 sm:px-6">
                     <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-2 rounded-xl border bg-background p-2 shadow-xs">
                       {recovery === null || recovery.choices.length === 0 ? (
                         <Button variant="outline" disabled={recoveryBusy} onClick={() => void chooseRecovery([], "Explore a routing failure")}>
@@ -1752,11 +1776,12 @@ function App() {
                       <Button variant="ghost" onClick={() => { window.location.hash = "flow" }}><GitBranch /> View project flow</Button>
                     </div>
                   </div>
-                ) : <form onSubmit={sendMessage} className="shrink-0 border-t p-3 sm:px-6 sm:py-4">
+                )}
+                <form onSubmit={sendMessage} className="shrink-0 border-t p-3 sm:px-6 sm:py-4">
                   <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-xl border bg-background p-2 shadow-xs focus-within:ring-2 focus-within:ring-ring/20">
                     <Textarea
                       aria-label="Message"
-                      placeholder="Message your assistant…"
+                      placeholder={hosted ? "Type a guided recovery choice…" : "Message your assistant…"}
                       value={chatText}
                       onChange={(event) => setChatText(event.target.value)}
                       onKeyDown={(event) => {
@@ -1769,6 +1794,7 @@ function App() {
                       rows={1}
                     />
                     <div className="flex shrink-0 items-center gap-1">
+                      {!hosted && <>
                       <Input
                         aria-label="Temperature"
                         type="number"
@@ -1790,13 +1816,14 @@ function App() {
                         onChange={(event) => setMaxTurns(event.target.value)}
                         className="hidden h-8 w-[68px] text-xs sm:block"
                       />
-                      <Button type="submit" size="icon" disabled={sending || !chatText.trim()} aria-label="Send message">
+                      </>}
+                      <Button type="submit" size="icon" disabled={sending || recoveryBusy || !chatText.trim()} aria-label="Send message">
                         {sending ? <LoaderCircle className="animate-spin" /> : <Send />}
                       </Button>
                     </div>
                   </div>
-                  <p className="mx-auto mt-2 max-w-3xl text-center text-[11px] text-muted-foreground">Enter to send · Shift+Enter for a new line</p>
-                </form>}
+                  <p className="mx-auto mt-2 max-w-3xl text-center text-[11px] text-muted-foreground">{hosted ? "Guided chat · Type a choice or select a button" : "Enter to send · Shift+Enter for a new line"}</p>
+                </form>
               </section>
             )}
 
