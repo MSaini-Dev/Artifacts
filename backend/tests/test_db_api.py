@@ -1,102 +1,73 @@
-"""
-test_db_api.py — Comprehensive test suite for SQLite DB-backed API Store & failover router.
-"""
+"""Offline coverage for the SQLite-backed router and its public entry points."""
 
-import sys
 import os
-from dotenv import load_dotenv
 
-if hasattr(sys.stdout, "reconfigure"):
-    try:
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
-    except Exception:
-        pass
+import pytest
+import requests
 
-load_dotenv()
-
-from backend.agent.brain_langchain.api_manager.api_caller import api_caller, find_best_api
-from backend.agent.brain_langchain.api_manager.db_updater import seed_default_data, get_connection, DEFAULT_DB_FILE
 from backend.agent.brain_langchain import BrainChatModel
-from backend.agent.brain_langchain.brain import brain, ToolSpec
+from backend.agent.brain_langchain.api_manager.api_caller import api_caller
+from backend.agent.brain_langchain.api_manager.db_updater import get_connection, seed_default_data
+from backend.agent.brain_langchain.brain import brain
 
 
-def test_database_initialization():
-    print("--- 1. Testing Database Initialization & Seeding ---")
-    seed_default_data()
-    with get_connection(DEFAULT_DB_FILE) as conn:
-        providers = conn.execute("SELECT name, base_url, status FROM providers").fetchall()
-        models = conn.execute("SELECT name, model_size, status FROM models").fetchall()
-        keys = conn.execute("SELECT unique_name, env_key, status FROM api_keys").fetchall()
-        
-        print(f"Providers count: {len(providers)}")
-        for p in providers:
-            print(f"  Provider: {p['name']} | Status: {p['status']} | URL: {p['base_url']}")
-            
-        print(f"\nModels count: {len(models)}")
-        for m in models:
-            print(f"  Model: {m['name']} | Size: {m['model_size']} | Status: {m['status']}")
-            
-        print(f"\nAPI Keys count: {len(keys)}")
-        for k in keys:
-            print(f"  Key: {k['unique_name']} | Env: {k['env_key']} | Status: {k['status']}")
-
-    assert len(providers) > 0, "No providers found in DB!"
-    assert len(models) > 0, "No models found in DB!"
-    print("✅ Database initialization test passed!\n")
+def test_database_initialization(provider_post):
+    path = os.environ["DB_PATH"]
+    seed_default_data(path)
+    with get_connection(path) as conn:
+        for table in ("providers", "models", "api_keys"):
+            assert conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] > 0
 
 
-def test_api_caller_direct():
-    print("--- 2. Testing Direct api_caller Invocation ---")
-    data = {"prompt": "Reply with 'Hello from Assistant DB!' if you receive this message."}
-    result = api_caller(data)
-
-    print(f"Success           : {result.get('success')}")
-    print(f"Response          : {result.get('response')}")
-    print(f"Chosen Provider   : {result.get('chosen', {}).get('provider')}")
-    print(f"Chosen Model      : {result.get('chosen', {}).get('model')}")
-    print(f"Chosen Key        : {result.get('chosen', {}).get('key_name')}")
-    print(f"Total Attempts    : {result.get('total_attempts')}")
-    print(f"Total Duration    : {result.get('total_duration_ms')} ms")
-
-    if result.get("error"):
-        print(f"Error             : {result.get('error')}")
-
-    assert result.get("success") is True, f"api_caller failed: {result.get('error')}"
-    print("✅ Direct api_caller test passed!\n")
+def test_api_caller_direct(provider_post):
+    result = api_caller({"user_prompt": "What is 10 + 5?"})
+    assert result["success"], result["error"]
+    assert result["response"] == "15"
+    assert result["chosen"]["provider"] == "groq"
+    assert result["total_attempts"] == 1
 
 
-def test_brain_function():
-    print("--- 3. Testing brain() Orchestration ---")
-    res = brain(
-        user_prompt="What is the capital of France?",
-        system_prompt="You are a helpful assistant. Be brief.",
-    )
-    print(f"API Success  : {res.get('api_success')}")
-    print(f"Response     : {res.get('api_response')}")
-    print(f"Chosen       : {res.get('chosen')}")
-
-    assert res.get("api_success") is True, f"brain() failed: {res.get('error_message')}"
-    print("✅ brain() function test passed!\n")
+def test_brain_function(provider_post):
+    result = brain(system_prompt="Answer briefly.", user_prompt="What is 10 + 5?")
+    assert result["api_success"], result["error_message"]
+    assert result["api_response"] == "15"
 
 
-def test_langchain_wrapper():
-    print("--- 4. Testing BrainChatModel (LangChain wrapper) ---")
-    llm = BrainChatModel(temperature=0)
-    msg = llm.invoke("What is 10 + 5?")
-
-    print(f"LLM Response : {msg.content}")
-    print(f"Provider     : {msg.additional_kwargs.get('provider')}")
-    print(f"Model        : {msg.additional_kwargs.get('model')}")
-    print(f"Key          : {msg.additional_kwargs.get('key_name')}")
-
-    assert msg.content and "15" in msg.content, "Unexpected response from BrainChatModel"
-    print("✅ BrainChatModel test passed!\n")
+def test_langchain_wrapper(provider_post):
+    message = BrainChatModel(temperature=0).invoke("What is 10 + 5?")
+    assert message.content == "15"
+    assert message.additional_kwargs["provider"] == "groq"
 
 
-def test_sqlite_logging_system():
-    print("--- 5. Testing SQLite3 Logging System (Flat API Call Table) ---")
-    with get_connection(DEFAULT_DB_FILE) as conn:
+def test_provider_connection_failure(provider_post):
+    provider_post.side_effect = requests.ConnectionError("provider unreachable")
+    result = api_caller({"user_prompt": "hello"})
+    assert result["success"] is False
+    assert result["chosen"] is None
+    assert result["total_attempts"] == 1
+    assert "failed" in result["error"].lower()
+    with get_connection(os.environ["DB_PATH"]) as conn:
+        row = conn.execute("SELECT Request_Status, Response FROM API_Call_Log").fetchone()
+        assert row["Request_Status"] == "Failed"
+        assert "provider unreachable" in row["Response"]
+
+
+def test_brain_connection_failure(provider_post):
+    provider_post.side_effect = requests.ConnectionError("provider unreachable")
+    response = brain(system_prompt="Answer briefly.", user_prompt="hello")
+    assert response["api_success"] is False
+    assert "All API attempts failed" in response["error_message"]
+
+
+def test_wrapper_connection_failure(provider_post):
+    provider_post.side_effect = requests.ConnectionError("provider unreachable")
+    with pytest.raises(ValueError, match="1 attempt"):
+        BrainChatModel().invoke("hello")
+
+
+def test_sqlite_logging_system(provider_post):
+    assert api_caller({"user_prompt": "hello"})["success"]
+    with get_connection(os.environ["DB_PATH"]) as conn:
         tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()]
         expected_tables = ["Conversation", "API_Call_Log"]
         for tbl in expected_tables:
@@ -123,21 +94,24 @@ def test_sqlite_logging_system():
         )
 
         # Ensure no api_caller.log file was created in api_manager directory
-        log_file_path = os.path.join(os.path.dirname(DEFAULT_DB_FILE), "api_caller.log")
+        log_file_path = os.path.join(os.path.dirname(os.environ["DB_PATH"]), "api_caller.log")
         assert not os.path.exists(log_file_path), f"api_caller.log should not exist at {log_file_path}!"
 
-    print("✅ SQLite3 logging system test passed!\n")
 
+def test_direct_chat_endpoint_with_restricted_egress(provider_post, monkeypatch):
+    import socket
+    from fastapi.testclient import TestClient
+    from backend.server import app
 
-if __name__ == "__main__":
-    print("==================================================")
-    print("🚀 RUNNING ASSISTANT DB & API TEST SUITE")
-    print("==================================================\n")
-    test_database_initialization()
-    test_api_caller_direct()
-    test_brain_function()
-    test_langchain_wrapper()
-    test_sqlite_logging_system()
-    print("==================================================")
-    print("🎉 ALL TESTS PASSED SUCCESSFULLY!")
-    print("==================================================")
+    def blocked_connection(*args, **kwargs):
+        raise OSError("external TCP connections disabled")
+
+    monkeypatch.setattr(socket, "create_connection", blocked_connection)
+    with TestClient(app, client=("127.0.0.1", 50000)) as client:
+        response = client.post("/api/chat", json={"message": "What is 10 + 5?", "mode": "direct"})
+    response.raise_for_status()
+    body = response.json()
+    assert body["success"], body.get("error")
+    assert body["response"] == "15"
+    assert body["chosen"]["provider"] == "groq"
+    provider_post.assert_called_once()
