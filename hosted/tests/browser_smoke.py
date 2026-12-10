@@ -34,7 +34,11 @@ def main(url, evidence=None):
                 expect(button("Connect to Mesh peer")).to_be_disabled()
         page.get_by_role("link", name="Explore guided recovery in Chat").evaluate("(link) => link.click()")
         expect(page.get_by_role("heading", name="What can I help with?")).to_be_visible()
-        button("Explore a routing failure").click()
+        expect(button("Explore a routing failure")).to_have_count(0)
+        expect(button("View project flow")).to_have_count(0)
+        composer = page.get_by_role("textbox", name="Message", exact=True)
+        composer.fill("Start")
+        composer.press("Enter")
         expect(button("Cool down the provider")).to_be_visible()
         if evidence:
             page.evaluate("document.fonts.ready")
@@ -49,6 +53,9 @@ def main(url, evidence=None):
         expect(page.get_by_role("heading", name="What can I help with?")).to_be_visible()
         for width, height in [(1280, 800), (390, 844)]:
             page.set_viewport_size({"width": width, "height": height})
+            expect(button("Explore a routing failure")).to_have_count(0)
+            expect(button("View project flow")).to_have_count(0)
+            expect(button("Flow")).to_be_visible()
             composer = page.get_by_role("textbox", name="Message", exact=True)
             send = button("Send message")
             expect(composer).to_be_in_viewport(ratio=1)

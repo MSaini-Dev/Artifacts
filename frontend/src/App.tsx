@@ -1738,7 +1738,7 @@ function App() {
                         </article>
                       ))
                     )}
-                    {hosted && <div ref={latestRecovery} />}
+                    {hosted && messages.length > 0 && <div ref={latestRecovery} />}
                     {sending && (
                       <div className="grid gap-2 text-sm text-muted-foreground">
                         <div className="flex items-center gap-2">
@@ -1757,23 +1757,18 @@ function App() {
                   </div>
                 </ScrollArea>
 
-                {hosted && (
+                {hosted && recovery && recovery.choices.length > 0 && (
                   <div className="shrink-0 px-3 pt-2 sm:px-6">
                     <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-2 rounded-xl border bg-background p-2 shadow-xs">
-                      {recovery === null || recovery.choices.length === 0 ? (
-                        <Button variant="outline" disabled={recoveryBusy} onClick={() => void chooseRecovery([], "Explore a routing failure")}>
-                          Explore a routing failure
-                        </Button>
-                      ) : recovery.choices.map(choice => (
+                      {recovery.choices.map(choice => (
                         <Button key={choice.value} variant="outline" disabled={recoveryBusy}
                           onClick={() => void chooseRecovery([...recoveryPath, choice.value], choice.label)}>
                           {choice.label}
                         </Button>
                       ))}
-                      {recovery && recoveryPath.length === 1 && (
+                      {recoveryPath.length === 1 && (
                         <Button variant="ghost" disabled={recoveryBusy} onClick={() => void chooseRecovery([], "Choose another action")}>Choose another action</Button>
                       )}
-                      <Button variant="ghost" onClick={() => { window.location.hash = "flow" }}><GitBranch /> View project flow</Button>
                     </div>
                   </div>
                 )}
@@ -1781,7 +1776,7 @@ function App() {
                   <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-xl border bg-background p-2 shadow-xs focus-within:ring-2 focus-within:ring-ring/20">
                     <Textarea
                       aria-label="Message"
-                      placeholder={hosted ? "Type a guided recovery choice…" : "Message your assistant…"}
+                      placeholder={hosted ? "Type a choice…" : "Message your assistant…"}
                       value={chatText}
                       onChange={(event) => setChatText(event.target.value)}
                       onKeyDown={(event) => {
@@ -1822,7 +1817,7 @@ function App() {
                       </Button>
                     </div>
                   </div>
-                  <p className="mx-auto mt-2 max-w-3xl text-center text-[11px] text-muted-foreground">{hosted ? "Guided chat · Type a choice or select a button" : "Enter to send · Shift+Enter for a new line"}</p>
+                  <p className="mx-auto mt-2 max-w-3xl text-center text-[11px] text-muted-foreground">Enter to send · Shift+Enter for a new line</p>
                 </form>
               </section>
             )}
